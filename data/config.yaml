@@ -1,0 +1,151 @@
+repo:
+  name: Awesome Scaling Deep RL
+  owner: jason-wjs
+  slug: Awesome-Scaling-Deep-RL
+  tagline: >-
+    A curated, data-driven knowledge base on how deep reinforcement learning agents scale
+    under RL objectives — covering scaling laws, massively parallel & on-policy scaling,
+    network and critic capacity, data/replay/compute, scaling barriers & remedies, and
+    transferable algorithmic insights from LLM-RL.
+
+core_questions:
+  - Does deep RL exhibit predictable scaling laws similar to supervised learning, and along which axes?
+  - When do larger models, deeper networks, larger batches, higher UTD ratios, or massively parallel simulators improve RL performance—and when do they saturate or collapse?
+  - What RL-specific mechanisms (non-stationarity, bootstrapping, plasticity loss, churn, staleness, entropy collapse) break scaling?
+  - Which architectural, algorithmic, and systems remedies restore stable scaling in on-policy, off-policy, and offline RL?
+  - Which scaling laws and optimization discoveries from LLM-RL genuinely transfer back to general deep RL?
+
+scope:
+  in_scope:
+    - Online deep RL, on-policy policy-gradient RL, massively parallel GPU-simulation RL, value-based RL, actor-critic RL, offline RL with value/policy improvement, and self-play RL.
+    - Embodied or robotics RL when the paper explicitly analyzes scaling axes, throughput-stability tradeoffs, or RL-specific bottlenecks under an RL objective.
+    - Scaling of model size, depth, width, sparsity, MoE, representation capacity, actor/critic capacity, batch size, parallel environments, update-to-data (UTD) ratio, replay, data, asynchronous/distributed compute, and remedies for scaling failures.
+    - "**Transferable Insights from LLM-RL (strictly gated isolated section):** LLM-RL / RLVR studies whose primary contribution is a generalizable RL compute scaling law, async staleness theory, or policy-gradient optimization mechanism (e.g., entropy dynamics, clipping, unbiased advantage estimation) that transfers beyond language-specific tricks."
+  out_of_scope:
+    - Pure LLM reasoning benchmark reports, prompt/data-curation recipes, SFT/distillation papers, or reward-hacking heuristics without generalizable RL scaling analysis.
+    - Pure imitation learning, behavior cloning scaling, VLA pretraining, and robot foundation model pretraining without RL-objective scaling evidence.
+    - Supervised trajectory-modeling papers (e.g., Decision Transformer, Trajectory Transformer, Gato).
+    - Pure world-model or model-based RL scaling (kept out of scope unless directly dissecting RL-objective scaling bottlenecks).
+    - Engineering reports that merely use "large-scale" as a descriptor without analyzing scaling behavior, failure mechanisms, or scaling tradeoffs.
+
+whats_new:
+  - date: "2026-12-30"
+    summary: >-
+      **v2.0 Knowledge Base Refactor:** Migrated to a data-driven YAML pipeline with automated
+      validation and biweekly PR-based maintenance; backfilled conference venues and official code
+      links; expanded On-Policy & Massively Parallel RL Scaling (1 → 8 papers); added Problem-Driven
+      Reading Roadmap, Mechanism Matrix, Open-Source Baselines & Benchmarks, deep-dive topic guides,
+      and a strictly gated *Transferable Insights from LLM-RL* section (43 verified papers total).
+  - date: "2026-06-29"
+    summary: >-
+      **v1.0 Initial Release:** Launched curated core list of 27 foundational papers on RL-objective
+      scaling laws, network/critic capacity, data/replay/compute, and barriers/remedies.
+
+sections:
+  - id: scaling-laws
+    title: Scaling Laws & Predictability
+    description: >-
+      Papers that directly test whether RL performance improves predictably with model size, data,
+      replay, or compute, including empirical scaling curves, Pareto frontiers, and cross-scale extrapolation.
+  - id: on-policy-parallel
+    title: On-Policy & Massively Parallel RL Scaling
+    description: >-
+      Studies on scaling on-policy policy gradients (especially PPO) across large batch sizes,
+      thousands to millions of parallel simulated environments, asynchronous actor-learner pipelines,
+      and critical implementation choices.
+  - id: network-capacity
+    title: Network, Architecture & Representation Capacity
+    description: >-
+      Papers investigating parameter count, depth, width, normalization-friendly backbones,
+      Transformers, Mixture-of-Experts (MoE), and network sparsity under RL objectives.
+  - id: actor-critic-utd
+    title: Actor-Critic Capacity & Update Ratios (UTD)
+    description: >-
+      Papers examining critic capacity, categorical/distributional value objectives, actor-vs-critic
+      bottlenecks, high update-to-data (UTD) / replay ratios, and critic overfitting.
+  - id: data-replay-compute
+    title: Data, Replay & Distributed Compute
+    description: >-
+      Studies on scaling offline RL datasets, replay buffer dynamics, massively parallel off-policy
+      learners, and distributed accelerator throughput under RL objectives.
+  - id: barriers-remedies
+    title: Barriers & Remedies
+    description: >-
+      Diagnostic and mechanistic papers explaining why RL scaling fails—plasticity loss, primacy bias,
+      dormant neurons, feature rank collapse, policy/value churn, effective learning rate decay, and
+      long-horizon degradation—alongside targeted remedies.
+  - id: llm-rl-transfer
+    title: Transferable Insights from LLM-RL
+    description: >-
+      Strictly gated crossover papers from LLM-RL / RLVR that uncover generalizable RL compute scaling
+      laws, asynchronous staleness mechanics, entropy collapse laws, or policy-gradient optimization
+      principles relevant beyond language modeling.
+
+topics:
+  - title: On-Policy vs. Off-Policy Scaling Under Parallel Simulation
+    path: docs/topics/on-policy-vs-off-policy-scaling.md
+    summary: >-
+      Compares wall-clock throughput, sample efficiency, reset/staleness bottlenecks, and batch-size
+      dynamics between massively parallel PPO (RSL-RL, SAPG, Staggered Resets, 1M-env PPO) and
+      parallel off-policy Q-learning (PQL, FastTD3, BRO, SimBaV2).
+  - title: RL Scaling Stability Playbook (Diagnosis & Remedies)
+    path: docs/topics/scaling-stability-playbook.md
+    summary: >-
+      A practitioner checklist mapping concrete scaling failure symptoms (early stagnation, high-UTD
+      collapse, depth/width degradation, attention collapse) to verified architectural and algorithmic fixes.
+  - title: Transferable Scaling Principles from LLM-RL to General Deep RL
+    path: docs/topics/transferable-llm-rl-insights.md
+    summary: >-
+      Distills which findings from ScaleRL, AReaL, DAPO, Dr. GRPO, and Entropy Mechanism generalize
+      to continuous-control and classic RL—and which remain language-specific.
+
+tags:
+  scaling-law: Empirical power laws, sigmoidal compute curves, or cross-scale predictability.
+  model-size: Parameter count scaling across backbone, actor, or critic networks.
+  depth: Scaling network depth (up to hundreds or 1000+ layers).
+  width: Scaling hidden layer width and dense capacity.
+  sparsity: Static or dynamic parameter sparsity for parameter efficiency and plasticity.
+  representation: Feature rank, representation collapse, or representation-focused scaling.
+  transformer: Transformer architectures trained under RL objectives.
+  moe: Mixture-of-Experts routing for parameter-scalable RL.
+  actor: Policy network capacity, optimization, or policy-gradient behavior.
+  critic: Value/Q-function capacity, loss formulation, ensembles, or critic overfitting.
+  on-policy: On-policy RL (PPO, TRPO, policy-gradient) scaling dynamics.
+  policy-gradient: Policy-gradient estimators, clipping, advantage normalization, or entropy dynamics.
+  off-policy: Off-policy value-based or actor-critic RL scaling.
+  offline-rl: Scaling RL objectives on static multi-task or large replay datasets.
+  self-play: Self-play compute and parameter scaling (e.g., AlphaZero-style agents).
+  batch-size: Rollout or SGD batch size scaling and adaptive batching.
+  parallelism: Massively parallel environment simulation (thousands to 1M+ envs).
+  async: Asynchronous rollout-learner decoupling and policy staleness control.
+  utd: Update-to-data ratio / replay ratio scaling.
+  replay: Experience replay buffer capacity, sampling, and primacy effects.
+  data: Environment interaction budget or dataset scale and diversity.
+  compute: Compute-optimal resource allocation across model, data, and updates.
+  distributed: Multi-actor, centralized-inference, or cluster-scale RL systems.
+  robotics: Continuous control, locomotion, manipulation, or embodied RL benchmarks.
+  plasticity: Plasticity loss, primacy bias, dormant neurons, and resets.
+  normalization: LayerNorm, hyperspherical normalization, and effective learning rate dynamics.
+  instability: Bootstrapping amplification, value/policy churn, attention collapse, or divergence.
+  entropy: Policy entropy decay, entropy collapse, and exploration preservation.
+  horizon: Long-horizon credit assignment and horizon-reduction scaling bottlenecks.
+  hierarchy: Hierarchical or multi-step abstractions aiding scaling.
+  implementation: Critical algorithmic and low-level implementation ablations affecting scale.
+  llm-rl-transfer: Generalizable RL scaling or optimization findings originating from LLM-RL.
+
+related_lists:
+  - name: Awesome-Distributed-RL
+    url: https://github.com/NoakLiu/Awesome-Distributed-RL
+    focus: Distributed RL systems, frameworks, and actor-learner infrastructure.
+  - name: Awesome-RL-for-LRMs
+    url: https://github.com/TsinghuaC3I/Awesome-RL-for-LRMs
+    focus: Reinforcement learning specifically for Large Reasoning Models (LLMs/RLVR).
+  - name: awesome-rl (Benchflow)
+    url: https://github.com/benchflow-ai/awesome-rl
+    focus: RL for LLM agents, environments, and verifiable rewards.
+  - name: Awesome-ScalingLaws
+    url: https://github.com/RZFan525/Awesome-ScalingLaws
+    focus: General neural scaling laws (predominantly supervised pretraining and LLMs).
+  - name: awesome-deep-rl
+    url: https://github.com/kengz/awesome-deep-rl
+    focus: Broad foundational catalog of deep reinforcement learning resources.

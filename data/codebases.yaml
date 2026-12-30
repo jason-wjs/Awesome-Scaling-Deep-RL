@@ -1,0 +1,88 @@
+# Open-Source Baselines, Libraries & Benchmark Suites for Scaling Deep RL
+# Verified repositories relevant to reproducing or studying RL scaling.
+
+codebases:
+  - name: qscaled & model_scaling
+    url: https://github.com/prestonfu/qscaled
+    stars_repo: prestonfu/qscaled
+    paradigm: Value-Based / Scaling Laws
+    description: >-
+      Official scaling-law evaluation library and compute-optimal experiment suite accompanying
+      *Value-Based Deep RL Scales Predictably* and *Compute-Optimal Scaling for Value-Based Deep RL*.
+  - name: SimBa / SimBaV2
+    url: https://github.com/DAVIAN-Robotics/SimbaV2
+    stars_repo: DAVIAN-Robotics/SimbaV2
+    paradigm: Off-Policy & On-Policy Backbones
+    description: >-
+      Official JAX/PyTorch implementations of residual simplicity-bias and hyperspherically
+      normalized architectures for scaling parameter count and UTD ratios in deep RL.
+  - name: BRO (Bigger, Regularized, Optimistic)
+    url: https://github.com/naumix/BiggerRegularizedOptimistic
+    stars_repo: naumix/BiggerRegularizedOptimistic
+    paradigm: High-UTD Off-Policy Continuous Control
+    description: >-
+      Reference implementation for scaling regularized large critics with optimistic exploration
+      across DMControl, Meta-World, and MyoSuite.
+  - name: FastTD3
+    url: https://github.com/younggyoseo/FastTD3
+    stars_repo: younggyoseo/FastTD3
+    paradigm: Massively Parallel Off-Policy
+    description: >-
+      Lightweight, `torch.compile`-accelerated large-batch distributional TD3 baseline for
+      GPU-parallel humanoid and locomotion control (IsaacLab, MuJoCo Playground, HumanoidBench).
+  - name: RSL-RL
+    url: https://github.com/leggedrobotics/rsl_rl
+    stars_repo: leggedrobotics/rsl_rl
+    paradigm: Massively Parallel On-Policy (PPO)
+    description: >-
+      Fast GPU-native on-policy RL library widely used as the standard PPO baseline for
+      massively parallel legged locomotion and humanoid simulation.
+  - name: PufferLib
+    url: https://github.com/PufferAI/PufferLib
+    stars_repo: PufferAI/PufferLib
+    paradigm: High-Throughput Vectorized RL
+    description: >-
+      High-throughput environment vectorization, emulation, and million-FPS on-policy training
+      suite spanning Atari, NetHack, Neural MMO, and custom C/GPU environments.
+  - name: Sample Factory
+    url: https://github.com/alex-petrenko/sample-factory
+    stars_repo: alex-petrenko/sample-factory
+    paradigm: Asynchronous On-Policy RL
+    description: >-
+      Single-machine high-throughput asynchronous PPO/APPO framework achieving >100K FPS on
+      3D visual control with V-trace off-policy correction.
+  - name: CleanRL
+    url: https://github.com/vwxyzjn/cleanrl
+    stars_repo: vwxyzjn/cleanrl
+    paradigm: Single-File Reference Baselines
+    description: >-
+      Self-contained, single-file implementations of PPO, DQN, SAC, TD3, and EnvPool/Isaac
+      variants—ideal for controlled implementation-detail and scaling ablations.
+  - name: Isaac Lab
+    url: https://github.com/isaac-sim/IsaacLab
+    stars_repo: isaac-sim/IsaacLab
+    paradigm: GPU-Parallel Benchmark Suite
+    description: >-
+      Modular NVIDIA GPU-accelerated robotics simulation framework for studying massively
+      parallel locomotion, manipulation, and multi-task embodied RL scaling.
+  - name: MuJoCo Playground
+    url: https://github.com/google-deepmind/mujoco_playground
+    stars_repo: google-deepmind/mujoco_playground
+    paradigm: GPU-Parallel Benchmark Suite (JAX/MJX)
+    description: >-
+      Open-source GPU-accelerated MuJoCo/MJX robotics and control benchmark suite supporting
+      fast parallel PPO and off-policy scaling experiments.
+  - name: AReaL
+    url: https://github.com/inclusionAI/AReaL
+    stars_repo: inclusionAI/AReaL
+    paradigm: Async Distributed RL (LLM-RL Transfer)
+    description: >-
+      Large-scale asynchronous rollout-learner RL system with staleness-aware decoupled PPO,
+      serving as a systems reference for async policy-gradient scaling.
+  - name: verl
+    url: https://github.com/volcengine/verl
+    stars_repo: volcengine/verl
+    paradigm: Distributed Policy-Gradient Engine (LLM-RL)
+    description: >-
+      Production distributed RL engine (HybridFlow) powering DAPO and large-scale policy-gradient
+      experiments; useful reference for distributed actor-critic/critic-free orchestration.
