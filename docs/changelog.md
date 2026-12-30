@@ -1,0 +1,54 @@
+# Changelog
+
+All notable updates to `Awesome-Scaling-Deep-RL` are recorded here.
+
+## v2.0 — 2026-12-30
+
+### Architecture & Governance
+- Migrated from hand-edited Markdown to a data-driven YAML architecture (`data/config.yaml`, `data/papers.yaml`, `data/roadmap.yaml`, `data/codebases.yaml`, `data/rejected.yaml`).
+- Added deterministic renderer (`scripts/render_readme.py`) and schema/cross-reference/link validator (`scripts/validate.py`) plus GitHub Actions CI (`.github/workflows/validate.yml`).
+- Added `docs/curation-rubric.md` (strict inclusion charter + LLM-RL transfer gate + 5-point rubric) and `docs/maintenance-sop.md` (biweekly PR-based maintenance workflow).
+- Fixed broken v1 Maintenance badge URL and removed misleading monorepo star counts.
+
+### Knowledge Base Expansion
+- Added **Problem-Driven Reading Roadmap** and **Why RL Scaling Is Hard (Mechanism Matrix)** directly in `README.md`.
+- Added **Open-Source Baselines & Benchmarks** (`12` verified repositories).
+- Added 3 deep-dive topic guides under `docs/topics/`:
+  - `on-policy-vs-off-policy-scaling.md`
+  - `scaling-stability-playbook.md`
+  - `transferable-llm-rl-insights.md`
+
+### Paper Additions (+16 Verified Papers → 43 Total)
+- **On-Policy & Massively Parallel RL Scaling (+7):**
+  - *Scalable On-Policy Reinforcement Learning via Adaptive Batch Scaling* (ICML 2026)
+  - *Preventing Learning Stagnation in PPO by Scaling to 1 Million Parallel Environments* (RLC 2026)
+  - *Staggered Environment Resets Improve Massively Parallel On-Policy Reinforcement Learning* (NeurIPS 2025)
+  - *SAPG: Split and Aggregate Policy Gradients* (ICML 2024)
+  - *PufferLib: Making Reinforcement Learning Libraries and Environments Play Nice* (arXiv 2024)
+  - *Learning to Walk in Minutes Using Massively Parallel Deep Reinforcement Learning* (CoRL 2021)
+  - *Sample Factory: Egocentric 3D Control from Pixels at 100000 FPS with Asynchronous Reinforcement Learning* (ICML 2020)
+- **Network, Architecture & Representation Capacity (+2):**
+  - *Hyperspherical Normalization for Scalable Deep Reinforcement Learning (SimBaV2)* (ICML 2025)
+  - *Network Sparsity Unlocks the Scaling Potential of Deep Reinforcement Learning* (ICML 2025)
+- **Data, Replay & Distributed Compute (+2):**
+  - *FastTD3: Simple, Fast, and Capable Reinforcement Learning for Humanoid Control* (arXiv 2025)
+  - *Parallel Q-Learning: Scaling Off-policy Reinforcement Learning under Massively Parallel Simulation* (ICML 2023)
+- **Transferable Insights from LLM-RL (+5, new strictly gated section):**
+  - *The Art of Scaling Reinforcement Learning Compute for LLMs (ScaleRL)* (arXiv 2025)
+  - *AReaL: A Large-Scale Asynchronous Reinforcement Learning System for Language Reasoning* (arXiv 2025)
+  - *The Entropy Mechanism of Reinforcement Learning for Reasoning Language Models* (arXiv 2025)
+  - *Understanding R1-Zero-Like Training: A Critical Perspective (Dr. GRPO)* (arXiv 2025)
+  - *DAPO: An Open-Source LLM Reinforcement Learning System at Scale* (arXiv 2025)
+
+### Metadata Backfills (Existing v1 Papers)
+- *Value-Based Deep RL Scales Predictably*: `arXiv` → `ICML 2025`; added `prestonfu/qscaled` and project page.
+- *Compute-Optimal Scaling for Value-Based Deep RL*: added `prestonfu/model_scaling` and project page.
+- *TQL*: added official repo `pd-perry/TQL`.
+- *Mixtures of Experts Unlock Parameter Scaling for Deep RL*: added official Dopamine code path.
+- *Offline Actor-Critic Reinforcement Learning Scales to Large Models*: `arXiv` → `ICML 2024`.
+- *Stop Regressing*: `arXiv` → `ICML 2024`.
+- *Normalization and effective learning rates in reinforcement learning*: `arXiv` → `NeurIPS 2024`.
+- *What Matters In On-Policy Reinforcement Learning?*: `arXiv 2020` → `ICLR 2021`.
+
+## v1.0 — 2026-06-18 to 2026-06-29
+- Initial curated release with 27 foundational papers across 6 sections.

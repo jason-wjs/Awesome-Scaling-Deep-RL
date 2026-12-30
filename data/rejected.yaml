@@ -1,0 +1,37 @@
+# Rejection Memory for Scheduled Maintenance
+# Records evaluated candidates that did NOT meet docs/curation-rubric.md so recurring
+# maintenance runs do not repeatedly propose the same out-of-scope or borderline papers.
+#
+# Schema per entry:
+#   - title: "..."
+#     arxiv_id: "XXXX.XXXXX"   # optional if non-arXiv
+#     url: "https://..."
+#     reviewed_at: "YYYY-MM-DD"
+#     reason_code: out-of-scope-imitation | out-of-scope-llm-benchmark | out-of-scope-world-model | insufficient-scaling-evidence | engineering-only
+#     reason: "Concise explanation of why this candidate was rejected."
+
+rejected:
+  - title: "Decision Transformer: Reinforcement Learning via Sequence Modeling"
+    arxiv_id: "2106.01345"
+    url: "https://arxiv.org/abs/2106.01345"
+    reviewed_at: "2026-12-30"
+    reason_code: out-of-scope-imitation
+    reason: "Supervised return-conditioned trajectory modeling rather than scaling under an RL value or policy-gradient objective."
+  - title: "A Generalist Agent (Gato)"
+    arxiv_id: "2205.06175"
+    url: "https://arxiv.org/abs/2205.06175"
+    reviewed_at: "2026-12-30"
+    reason_code: out-of-scope-imitation
+    reason: "Multi-modal supervised behavioral cloning across tasks rather than RL-objective scaling."
+  - title: "Mastering Diverse Domains through World Models (DreamerV3)"
+    arxiv_id: "2301.04104"
+    url: "https://arxiv.org/abs/2301.04104"
+    reviewed_at: "2026-12-30"
+    reason_code: out-of-scope-world-model
+    reason: "Primarily model-based RL / world-model scaling; kept out of scope per v2 boundary to stay focused on model-free RL-objective scaling."
+  - title: "DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning"
+    arxiv_id: "2501.12948"
+    url: "https://arxiv.org/abs/2501.12948"
+    reviewed_at: "2026-12-30"
+    reason_code: out-of-scope-llm-benchmark
+    reason: "Landmark LLM reasoning model release, but lacks controlled ablations of transferable general RL scaling laws (covered via analytical follow-ups like Dr. GRPO, DAPO, ScaleRL)."
