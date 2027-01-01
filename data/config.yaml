@@ -1,103 +1,104 @@
 repo:
-  name: Awesome Scaling Deep RL
+  name: Awesome Scaling RL
   owner: jason-wjs
-  slug: Awesome-Scaling-Deep-RL
-  tagline: >-
-    A curated, data-driven knowledge base on how deep reinforcement learning agents scale
-    under RL objectives — covering scaling laws, massively parallel & on-policy scaling,
-    network and critic capacity, data/replay/compute, scaling barriers & remedies, and
-    transferable algorithmic insights from LLM-RL.
+  slug: Awesome-Scaling-RL
+  tagline: How do we turn more compute, experience, and feedback into more capable agents?
+  scope: >-
+    We look for a measured trade-off, a scaling law or a failure mode in the RL loop.
+    A higher benchmark score or a faster system alone cannot tell us which resource helped.
 
-core_questions:
-  - Does deep RL exhibit predictable scaling laws similar to supervised learning, and along which axes?
-  - When do larger models, deeper networks, larger batches, higher UTD ratios, or massively parallel simulators improve RL performance—and when do they saturate or collapse?
-  - What RL-specific mechanisms (non-stationarity, bootstrapping, plasticity loss, churn, staleness, entropy collapse) break scaling?
-  - Which architectural, algorithmic, and systems remedies restore stable scaling in on-policy, off-policy, and offline RL?
-  - Which scaling laws and optimization discoveries from LLM-RL genuinely transfer back to general deep RL?
-
-scope:
-  in_scope:
-    - Online deep RL, on-policy policy-gradient RL, massively parallel GPU-simulation RL, value-based RL, actor-critic RL, offline RL with value/policy improvement, and self-play RL.
-    - Embodied or robotics RL when the paper explicitly analyzes scaling axes, throughput-stability tradeoffs, or RL-specific bottlenecks under an RL objective.
-    - Scaling of model size, depth, width, sparsity, MoE, representation capacity, actor/critic capacity, batch size, parallel environments, update-to-data (UTD) ratio, replay, data, asynchronous/distributed compute, and remedies for scaling failures.
-    - "**Transferable Insights from LLM-RL (strictly gated isolated section):** LLM-RL / RLVR studies whose primary contribution is a generalizable RL compute scaling law, async staleness theory, or policy-gradient optimization mechanism (e.g., entropy dynamics, clipping, unbiased advantage estimation) that transfers beyond language-specific tricks."
-  out_of_scope:
-    - Pure LLM reasoning benchmark reports, prompt/data-curation recipes, SFT/distillation papers, or reward-hacking heuristics without generalizable RL scaling analysis.
-    - Pure imitation learning, behavior cloning scaling, VLA pretraining, and robot foundation model pretraining without RL-objective scaling evidence.
-    - Supervised trajectory-modeling papers (e.g., Decision Transformer, Trajectory Transformer, Gato).
-    - Pure world-model or model-based RL scaling (kept out of scope unless directly dissecting RL-objective scaling bottlenecks).
-    - Engineering reports that merely use "large-scale" as a descriptor without analyzing scaling behavior, failure mechanisms, or scaling tradeoffs.
-
-whats_new:
-  - date: "2026-12-30"
-    summary: >-
-      **v2.0 Knowledge Base Refactor:** Migrated to a data-driven YAML pipeline with automated
-      validation and biweekly PR-based maintenance; backfilled conference venues and official code
-      links; expanded On-Policy & Massively Parallel RL Scaling (1 → 8 papers); added Problem-Driven
-      Reading Roadmap, Mechanism Matrix, Open-Source Baselines & Benchmarks, deep-dive topic guides,
-      and a strictly gated *Transferable Insights from LLM-RL* section (43 verified papers total).
-  - date: "2026-06-29"
-    summary: >-
-      **v1.0 Initial Release:** Launched curated core list of 27 foundational papers on RL-objective
-      scaling laws, network/critic capacity, data/replay/compute, and barriers/remedies.
+tracks:
+  performance:
+    title: Policy performance
+    question: How much better can one policy get with a larger budget?
+    measure: Hold the task and evaluation fixed. Compare return at a fixed budget or time and GPU-hours to a target score.
+  acquisition:
+    title: Capability acquisition
+    question: What does it cost to add the next reliable skill?
+    measure: Fix a reliability threshold. Count distinct tasks, new robot ports, failed attempts, engineering time and compute separately.
 
 sections:
-  - id: scaling-laws
-    title: Scaling Laws & Predictability
-    description: >-
-      Papers that directly test whether RL performance improves predictably with model size, data,
-      replay, or compute, including empirical scaling curves, Pareto frontiers, and cross-scale extrapolation.
-  - id: on-policy-parallel
-    title: On-Policy & Massively Parallel RL Scaling
-    description: >-
-      Studies on scaling on-policy policy gradients (especially PPO) across large batch sizes,
-      thousands to millions of parallel simulated environments, asynchronous actor-learner pipelines,
-      and critical implementation choices.
-  - id: network-capacity
-    title: Network, Architecture & Representation Capacity
-    description: >-
-      Papers investigating parameter count, depth, width, normalization-friendly backbones,
-      Transformers, Mixture-of-Experts (MoE), and network sparsity under RL objectives.
-  - id: actor-critic-utd
-    title: Actor-Critic Capacity & Update Ratios (UTD)
-    description: >-
-      Papers examining critic capacity, categorical/distributional value objectives, actor-vs-critic
-      bottlenecks, high update-to-data (UTD) / replay ratios, and critic overfitting.
-  - id: data-replay-compute
-    title: Data, Replay & Distributed Compute
-    description: >-
-      Studies on scaling offline RL datasets, replay buffer dynamics, massively parallel off-policy
-      learners, and distributed accelerator throughput under RL objectives.
-  - id: barriers-remedies
-    title: Barriers & Remedies
-    description: >-
-      Diagnostic and mechanistic papers explaining why RL scaling fails—plasticity loss, primacy bias,
-      dormant neurons, feature rank collapse, policy/value churn, effective learning rate decay, and
-      long-horizon degradation—alongside targeted remedies.
-  - id: llm-rl-transfer
-    title: Transferable Insights from LLM-RL
-    description: >-
-      Strictly gated crossover papers from LLM-RL / RLVR that uncover generalizable RL compute scaling
-      laws, asynchronous staleness mechanics, entropy collapse laws, or policy-gradient optimization
-      principles relevant beyond language modeling.
+  - id: laws
+    title: Scaling Laws and Resource Allocation
+    description: Given a budget, how should it be split across model size, interactions and updates?
+  - id: optimization
+    title: Algorithms and Optimization
+    description: Which changes let a larger model, batch or update budget improve the policy?
+    groups:
+      capacity: Model capacity and representation
+      updates: Critics, replay and update ratios
+      gradients: Policy gradients and batch size
+      stability: Stability over long runs
+  - id: infrastructure
+    title: RL Infrastructure and Systems
+    description: Which bottleneck limits learning per hour? Measure sample age and numerical agreement alongside throughput.
+  - id: experience
+    title: Environments and Experience Generation
+    description: When do more simulators, new tasks or larger datasets provide useful experience?
+  - id: feedback
+    title: Rewards, Feedback and Credit Assignment
+    description: Can the agent still distinguish better actions as tasks get longer or success becomes common?
+  - id: post-training
+    title: RL Post-Training and Generalization
+    description: What transfers from an existing policy, dataset or training process to another task or robot?
+  - id: cases
+    title: Large-Scale RL Case Studies
+    description: What did teams measure across a full training or deployment cycle? Read each result within its stated setting.
+
+evidence:
+  controlled: A sweep, ablation or comparison with a stated baseline.
+  analysis: A derivation or model under explicit assumptions.
+  systems: A measured property of a particular training stack.
+  field: A result reported from an operating pipeline or deployment. Attribution can remain open.
+
+kinds:
+  paper: Paper
+  report: Technical report
+  blog: Engineering blog
+
+domains:
+  games: Games
+  control: Control
+  robotics: Robotics
+  language: Language
+  agents: Tool-using agents
+
+infra_layers:
+  environment: Environment & Feedback Infrastructure
+  training: Rollout & Training Infrastructure
+
+infra_domains:
+  robotics: Robotics
+  agents: Language Agents
+  language: LLM
+  general: General RL
+
+whats_new:
+  - date: "2027-01-01"
+    summary: >-
+      **Two ways to read [Flexion FUSE](#source-flexion-fuse).** Figure 3 asks how much
+      training improves success on a skill. Figures 7–8 ask how much work the next skill
+      or robot takes. [See how to measure both](docs/topics/capability-acquisition.md).
 
 topics:
-  - title: On-Policy vs. Off-Policy Scaling Under Parallel Simulation
+  - title: Where do asynchronous rollouts go stale?
+    path: docs/topics/async-infrastructure.md
+    summary: Trace delays from OpenAI Five to Rocket, then isolate numerical drift with Tinker.
+  - title: What does the next reliable skill cost?
+    path: docs/topics/capability-acquisition.md
+    summary: Compare shared policies, reusable training setups and cross-robot ports.
+  - title: When does better feedback beat more rollouts?
+    path: docs/topics/feedback-and-evaluation.md
+    summary: Diagnose saturated rewards, grader cost and disagreement between simulation and hardware.
+  - title: On-policy and off-policy scaling in parallel simulation
     path: docs/topics/on-policy-vs-off-policy-scaling.md
-    summary: >-
-      Compares wall-clock throughput, sample efficiency, reset/staleness bottlenecks, and batch-size
-      dynamics between massively parallel PPO (RSL-RL, SAPG, Staggered Resets, 1M-env PPO) and
-      parallel off-policy Q-learning (PQL, FastTD3, BRO, SimBaV2).
-  - title: RL Scaling Stability Playbook (Diagnosis & Remedies)
+    summary: Choose an experiment for PPO, PQL or FastTD3 under a time or interaction budget.
+  - title: Diagnosing stalled training
     path: docs/topics/scaling-stability-playbook.md
-    summary: >-
-      A practitioner checklist mapping concrete scaling failure symptoms (early stagnation, high-UTD
-      collapse, depth/width degradation, attention collapse) to verified architectural and algorithmic fixes.
-  - title: Transferable Scaling Principles from LLM-RL to General Deep RL
+    summary: Investigate plasticity loss, critic overfitting and synchronized resets.
+  - title: Which LLM training results might transfer to control?
     path: docs/topics/transferable-llm-rl-insights.md
-    summary: >-
-      Distills which findings from ScaleRL, AReaL, DAPO, Dr. GRPO, and Entropy Mechanism generalize
-      to continuous-control and classic RL—and which remain language-specific.
+    summary: Separate measured effects from hypotheses about a different action space.
 
 tags:
   scaling-law: Empirical power laws, sigmoidal compute curves, or cross-scale predictability.
@@ -116,7 +117,7 @@ tags:
   offline-rl: Scaling RL objectives on static multi-task or large replay datasets.
   self-play: Self-play compute and parameter scaling (e.g., AlphaZero-style agents).
   batch-size: Rollout or SGD batch size scaling and adaptive batching.
-  parallelism: Massively parallel environment simulation (thousands to 1M+ envs).
+  parallelism: Massively parallel environment simulation (including GPU simulation).
   async: Asynchronous rollout-learner decoupling and policy staleness control.
   utd: Update-to-data ratio / replay ratio scaling.
   replay: Experience replay buffer capacity, sampling, and primacy effects.
@@ -131,7 +132,16 @@ tags:
   horizon: Long-horizon credit assignment and horizon-reduction scaling bottlenecks.
   hierarchy: Hierarchical or multi-step abstractions aiding scaling.
   implementation: Critical algorithmic and low-level implementation ablations affecting scale.
-  llm-rl-transfer: Generalizable RL scaling or optimization findings originating from LLM-RL.
+  reward: Reward design, normalization and learning signal quality.
+  grading: Verification and evaluation cost or fidelity.
+  transfer: Reuse across tasks, domains or robot bodies.
+  curriculum: Adaptive selection of tasks and starting states.
+  skill-cost: Human effort, training budgets and reuse across skills.
+  sim-to-real: Calibration and evaluation on physical robots.
+  numerics: Numerical differences between training and sampling.
+  post-training: RL applied to an existing policy or pretrained model.
+  multi-task: Joint learning or evaluation across multiple tasks.
+  model-based: RL with a learned model of the environment.
 
 related_lists:
   - name: Awesome-Distributed-RL

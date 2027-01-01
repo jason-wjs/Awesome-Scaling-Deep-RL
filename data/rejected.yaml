@@ -1,6 +1,6 @@
 # Rejection Memory for Scheduled Maintenance
 # Records evaluated candidates that did NOT meet docs/curation-rubric.md so recurring
-# maintenance runs do not repeatedly propose the same out-of-scope or borderline papers.
+# maintenance runs do not repeatedly propose the same out-of-scope or borderline sources.
 #
 # Schema per entry:
 #   - title: "..."
@@ -23,15 +23,3 @@ rejected:
     reviewed_at: "2026-12-30"
     reason_code: out-of-scope-imitation
     reason: "Multi-modal supervised behavioral cloning across tasks rather than RL-objective scaling."
-  - title: "Mastering Diverse Domains through World Models (DreamerV3)"
-    arxiv_id: "2301.04104"
-    url: "https://arxiv.org/abs/2301.04104"
-    reviewed_at: "2026-12-30"
-    reason_code: out-of-scope-world-model
-    reason: "Primarily model-based RL / world-model scaling; kept out of scope per v2 boundary to stay focused on model-free RL-objective scaling."
-  - title: "DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning"
-    arxiv_id: "2501.12948"
-    url: "https://arxiv.org/abs/2501.12948"
-    reviewed_at: "2026-12-30"
-    reason_code: out-of-scope-llm-benchmark
-    reason: "Landmark LLM reasoning model release, but lacks controlled ablations of transferable general RL scaling laws (covered via analytical follow-ups like Dr. GRPO, DAPO, ScaleRL)."

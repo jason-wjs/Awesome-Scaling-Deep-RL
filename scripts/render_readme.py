@@ -1,353 +1,279 @@
 #!/usr/bin/env python3
-"""Deterministically render README.md from data/*.yaml.
-
-Usage:
-    python3 scripts/render_readme.py           # Write README.md
-    python3 scripts/render_readme.py --check   # Exit 1 if README.md is out of date
-"""
+"""Generate README.md from the checked-in catalog without network access."""
 
 from __future__ import annotations
 
 import argparse
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
 import yaml
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = ROOT / "data"
 README_PATH = ROOT / "README.md"
 
 
+class CatalogLoader(yaml.SafeLoader):
+    """Reject accidental key overwrites before rendering or validating."""
+
+    def construct_mapping(self, node, deep=False):
+        mapping = super().construct_mapping(node, deep)
+        if len(mapping) != len(node.value):
+            raise ValueError(f"Duplicate YAML key near {node.start_mark}")
+        return mapping
+
+
 def load_yaml(name: str) -> dict[str, Any]:
-    path = DATA_DIR / name
-    with path.open("r", encoding="utf-8") as f:
-        data = yaml.safe_load(f)
+    with (DATA_DIR / name).open(encoding="utf-8") as f:
+        data = yaml.load(f, Loader=CatalogLoader)
     if not isinstance(data, dict):
-        raise ValueError(f"{path} must contain a YAML mapping at top level.")
+        raise TypeError(f"{name} must contain a YAML mapping.")
     return data
 
 
-def slugify_anchor(heading: str) -> str:
-    """Match GitHub Flavored Markdown heading anchor generation."""
-    anchor = heading.strip().lower()
-    anchor = re.sub(r"[^\w\s-]", "", anchor)
-    anchor = anchor.replace(" ", "-")
-    return anchor
+def anchor(heading: str) -> str:
+    return re.sub(r"[^\w -]", "", heading.strip().lower()).replace(" ", "-")
 
 
-def arxiv_sort_key(arxiv_id: str | None) -> int:
-    """Return numeric YYMM.NNNNN order key for tie-breaking within a year."""
-    if not arxiv_id:
-        return 0
-    m = re.match(r"^(\d{4})\.(\d{4,5})$", str(arxiv_id).strip())
-    if not m:
-        return 0
-    return int(m.group(1)) * 100000 + int(m.group(2))
+def cell(value: str) -> str:
+    return " ".join(value.split()).replace("|", "\\|")
 
 
-def infer_stars_repo(code_url: str | None, explicit_stars_repo: Any) -> str | None:
-    if explicit_stars_repo is False:
-        return None
-    if isinstance(explicit_stars_repo, str) and explicit_stars_repo.strip():
-        return explicit_stars_repo.strip()
-    if not code_url:
-        return None
-    m = re.match(r"^https://github\.com/([^/]+/[^/]+)/?$", code_url.strip())
-    if m:
-        return m.group(1)
-    return None
-
-
-def escape_pipe(text: str) -> str:
-    return text.replace("|", "\\|").strip()
-
-
-def format_paper_row(paper: dict[str, Any]) -> str:
-    title = escape_pipe(paper["title"])
-    url = paper["url"].strip()
-    venue = escape_pipe(str(paper["venue"]))
-    year = str(paper["year"])
-    code_url = paper.get("code")
-    project_url = paper.get("project")
-    stars_repo = infer_stars_repo(code_url, paper.get("stars_repo"))
-
-    if stars_repo:
-        star_badge = (
-            f"![Star](https://img.shields.io/github/stars/{stars_repo}.svg"
-            f"?style=social&label=Star) <br>"
+def source_row(source: dict, config: dict) -> str:
+    title = cell(source["title"])
+    citation = f'<a id="source-{source["id"]}"></a>[**{title}**]({source["url"]})'
+    kind = config["kinds"][source["kind"]]
+    venue = f"{cell(source['venue'])} {source['year']}"
+    if source.get("venue_url"):
+        venue = f"[{venue}]({source['venue_url']})"
+    info = [f"{kind} · {venue}"]
+    for key, label in (("code", "Code"), ("project", "Project")):
+        if source.get(key):
+            info.append(f"[{label}]({source[key]})")
+    domains = ", ".join(config["domains"][key] for key in source["domains"])
+    tags = " ".join(f"`{tag}`" for tag in source["tags"])
+    findings = []
+    for claim in source["claims"]:
+        track = config["tracks"][claim["track"]]["title"]
+        findings.append(
+            f"**{track}** · {claim['evidence'].capitalize()} · {cell(claim['locator'])}"
+            f"<br>{cell(claim['finding'])}"
         )
-    else:
-        star_badge = "<br>"
-
-    title_cell = f"{star_badge}[**{title}**]({url}) <br>"
-    tags_str = " ".join(f"`[{t}]`" for t in paper["tags"])
-    finding = escape_pipe(paper["finding"])
-    axis_finding = f"{tags_str} {finding}"
-
-    code_cell = f"[GitHub]({code_url})" if code_url else "-"
-    project_cell = f"[Project]({project_url})" if project_url else "-"
-
-    return f"| {title_cell} | {venue} | {year} | {axis_finding} | {code_cell} | {project_cell} |"
-
-
-def short_paper_link(paper: dict[str, Any]) -> str:
-    short = paper.get("short_name") or paper["title"]
-    return f"[{escape_pipe(short)} ({paper['year']})]({paper['url']})"
+    return f"| {citation}<br>{' · '.join(info)}<br>{domains}<br>{tags} | {'<br><br>'.join(findings)} |"
 
 
 def render_readme() -> str:
     config = load_yaml("config.yaml")
-    papers_data = load_yaml("papers.yaml")
-    roadmap_data = load_yaml("roadmap.yaml")
-    codebases_data = load_yaml("codebases.yaml")
-
-    papers: list[dict[str, Any]] = papers_data["papers"]
-    papers_by_id: dict[str, dict[str, Any]] = {p["id"]: p for p in papers}
-    sections: list[dict[str, Any]] = config["sections"]
+    sources = load_yaml("sources.yaml")["sources"]
+    roadmap = load_yaml("roadmap.yaml")
+    infrastructure = load_yaml("infrastructure.yaml")["infrastructure"]
+    by_id = {s["id"]: s for s in sources}
+    kinds = Counter(s["kind"] for s in sources)
+    counts = Counter(s["section"] for s in sources)
     repo = config["repo"]
     repo_url = f"https://github.com/{repo['owner']}/{repo['slug']}"
 
-    lines: list[str] = [
-        "<!-- AUTO-GENERATED FILE: Do not edit README.md directly. -->",
-        "<!-- Edit data/*.yaml and run `python3 scripts/render_readme.py`. -->",
+    def links(ids: list[str]) -> str:
+        return " · ".join(f"[{cell(by_id[key]['short_name'])}](#source-{key})" for key in ids)
+
+    lines = [
+        "<!-- Generated from data/*.yaml by scripts/render_readme.py. -->",
         "",
         f"# {repo['name']}",
         "",
-        f"[![Maintenance](https://img.shields.io/badge/Maintained%3F-yes-green.svg)]({repo_url}/graphs/commit-activity)",
         "[![Awesome](https://awesome.re/badge.svg)](https://awesome.re)",
-        f"[![Papers](https://img.shields.io/badge/Papers-{len(papers)}-blue.svg)](#table-of-contents)",
-        f"[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat)]({repo_url}/pulls)",
+        f"[![Validate]({repo_url}/actions/workflows/validate.yml/badge.svg)]({repo_url}/actions/workflows/validate.yml)",
+        f"[![Sources](https://img.shields.io/badge/Sources-{len(sources)}-blue.svg)](#browse-by-topic)",
+        f"[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)]({repo_url}/pulls)",
         "",
-        repo["tagline"].strip(),
+        f"**{repo['tagline']}**",
         "",
-        "> **Maintenance model:** This repository is maintained as a structured knowledge base (`data/*.yaml` -> `README.md`) via biweekly agent-assisted discovery, metadata backfill, and human-reviewed Pull Requests. See [Curation Rubric](docs/curation-rubric.md) and [Maintenance SOP](docs/maintenance-sop.md).",
+        (
+            f"Explore {kinds['paper']} papers, {kinds['report']} technical reports and {kinds['blog']} "
+            "engineering posts on reinforcement learning across games, control, robotics and language agents."
+        ),
         "",
-        "## Core Questions",
+        repo["scope"],
         "",
+        "| Start here | What to measure |",
+        "|:---|:---|",
     ]
-    for q in config["core_questions"]:
-        lines.append(f"- {q.strip()}")
+    for track in config["tracks"].values():
+        title = track["title"]
+        lines.append(
+            f"| [**{title}**](#{anchor(title)})<br>{cell(track['question'])} | {cell(track['measure'])} |"
+        )
 
-    lines.extend([
+    lines += [
         "",
-        "## Scope",
+        (
+            "[Reading guides](#reading-guides) · [Diagnostics](#diagnostics) · "
+            f"[RL Infrastructure ({len(infrastructure)})](#rl-infrastructure) · [Curation](docs/curation-rubric.md) · "
+            "[Contribute](#contributing)"
+        ),
         "",
-        "### In Scope",
+        "## Browse by topic",
         "",
-    ])
-    for item in config["scope"]["in_scope"]:
-        lines.append(f"- {item.strip()}")
-
-    lines.extend([
-        "",
-        "### Out of Scope",
-        "",
-    ])
-    for item in config["scope"]["out_of_scope"]:
-        lines.append(f"- {item.strip()}")
-
-    lines.extend([
-        "",
-        "## What's New",
-        "",
-    ])
+        "| Topic | Question | Sources |",
+        "|:---|:---|---:|",
+    ]
+    for section in config["sections"]:
+        title = section["title"]
+        lines.append(
+            f"| [{title}](#{anchor(title)}) | {cell(section['description'])} | {counts[section['id']]} |"
+        )
+    lines += ["", "### What's new", ""]
     for entry in config["whats_new"]:
         lines.append(f"- **{entry['date']}** — {entry['summary'].strip()}")
-    lines.append("- Full update history: [Changelog](docs/changelog.md)")
-
-    # Table of Contents
-    lines.extend([
-        "",
-        "## Table of Contents",
-        "",
-        "- [Core Questions](#core-questions)",
-        "- [Scope](#scope)",
-        "- [What's New](#whats-new)",
-        "- [Problem-Driven Reading Roadmap](#problem-driven-reading-roadmap)",
-        "- [Why RL Scaling Is Hard (Mechanism Matrix)](#why-rl-scaling-is-hard-mechanism-matrix)",
-        "- [Deep-Dive Topic Guides](#deep-dive-topic-guides)",
-    ])
-    for sec in sections:
-        sec_count = sum(1 for p in papers if p["section"] == sec["id"])
-        anchor = slugify_anchor(sec["title"])
-        lines.append(f"- [{sec['title']}](#{anchor}) ({sec_count})")
-    lines.extend([
-        "- [Open-Source Baselines & Benchmarks](#open-source-baselines--benchmarks)",
-        "- [Tag Legend](#tag-legend)",
-        "- [Related Awesome Lists](#related-awesome-lists)",
-        "- [Contributing & Maintenance](#contributing--maintenance)",
-    ])
-
-    # Problem-Driven Reading Roadmap
-    lines.extend([
-        "",
-        "## Problem-Driven Reading Roadmap",
-        "",
-        "Start from the research or engineering question you are facing:",
-        "",
-        "| Question | Where to Start | Key Papers |",
-        "|:---------|:---------------|:-----------|",
-    ])
-    for item in roadmap_data["reading_roadmap"]:
-        q = escape_pipe(item["question"])
-        g = escape_pipe(item["guidance"])
-        p_links = ", ".join(short_paper_link(papers_by_id[pid]) for pid in item["papers"])
-        lines.append(f"| **{q}** | {g} | {p_links} |")
-
-    # Why RL Scaling Is Hard (Mechanism Matrix)
-    lines.extend([
-        "",
-        "## Why RL Scaling Is Hard (Mechanism Matrix)",
-        "",
-        "Scaling deep RL differs fundamentally from supervised scaling: agents collect their own non-stationary data, targets are bootstrapped, and value or exploration errors compound across updates.",
-        "",
-        "| Scaling Bottleneck | Observable Symptom | Verified Remedies | Representative Papers |",
-        "|:-------------------|:-------------------|:------------------|:----------------------|",
-    ])
-    for row in roadmap_data["mechanism_matrix"]:
-        b = escape_pipe(row["bottleneck"])
-        s = escape_pipe(row["symptom"])
-        r = escape_pipe(row["remedy"])
-        p_links = ", ".join(short_paper_link(papers_by_id[pid]) for pid in row["papers"])
-        lines.append(f"| **{b}** | {s} | {r} | {p_links} |")
-
-    # Deep-Dive Topic Guides
-    lines.extend([
-        "",
-        "## Deep-Dive Topic Guides",
-        "",
-        "Cross-paper syntheses and practitioner playbooks live under [`docs/topics/`](docs/topics/):",
-        "",
-    ])
+    lines += ["", "[Full changelog](docs/changelog.md)", "", "## Reading guides", ""]
     for topic in config["topics"]:
-        lines.append(f"- [**{topic['title']}**]({topic['path']}) — {topic['summary'].strip()}")
+        lines.append(f"- [**{topic['title']}**]({topic['path']}) — {topic['summary']}")
 
-    # Paper Sections
-    for sec in sections:
-        sec_papers = [p for p in papers if p["section"] == sec["id"]]
-        sec_papers.sort(
-            key=lambda p: (
-                -int(p["year"]),
-                -arxiv_sort_key(p.get("arxiv_id")),
-                p["title"].lower(),
-            )
-        )
-        lines.extend([
+    for key, track in config["tracks"].items():
+        lines += [
             "",
-            f"## {sec['title']}",
+            f"### {track['title']}",
             "",
-            sec["description"].strip(),
-            "",
-            "| Title | Venue | Year | Axis / Finding | Code | Project |",
-            "|:------|:-----:|:----:|:---------------|:----:|:-------:|",
-        ])
-        for paper in sec_papers:
-            lines.append(format_paper_row(paper))
-
-    # Open-Source Baselines & Benchmarks
-    lines.extend([
+            "| Question | First check | Read the evidence |",
+            "|:---|:---|:---|",
+        ]
+        for route in roadmap["reading_roadmap"]:
+            if route["track"] == key:
+                lines.append(
+                    f"| **{cell(route['question'])}** | {cell(route['guidance'])} | {links(route['sources'])} |"
+                )
+    lines += [
         "",
-        "## Open-Source Baselines & Benchmarks",
-        "",
-        "Verified repositories useful for reproducing scaling laws, stress-testing network/UTD scaling, or running massively parallel RL experiments:",
-        "",
-        "| Library / Suite | Focus / Paradigm | Description |",
-        "|:----------------|:-----------------|:------------|",
-    ])
-    for cb in codebases_data["codebases"]:
-        stars_repo = cb.get("stars_repo")
-        badge = (
-            f"![Star](https://img.shields.io/github/stars/{stars_repo}.svg?style=social&label=Star) <br>"
-            if stars_repo
-            else ""
-        )
-        name_cell = f"{badge}[**{escape_pipe(cb['name'])}**]({cb['url']})"
-        paradigm = escape_pipe(cb["paradigm"])
-        desc = escape_pipe(cb["description"])
-        lines.append(f"| {name_cell} | {paradigm} | {desc} |")
-
-    # Tag Legend
-    lines.extend([
-        "",
-        "## Tag Legend",
+        "## Diagnostics",
         "",
         "<details>",
-        "<summary>Click to expand tag taxonomy used in <code>Axis / Finding</code></summary>",
+        "<summary>Find a bottleneck by symptom</summary>",
         "",
-        "| Tag | Meaning |",
-        "|:----|:--------|",
-    ])
-    for tag, desc in config["tags"].items():
-        lines.append(f"| `[{tag}]` | {escape_pipe(desc)} |")
-    lines.extend([
+        "| Bottleneck | Symptom | Experiment to try | Sources |",
+        "|:---|:---|:---|:---|",
+    ]
+    for item in roadmap["mechanism_matrix"]:
+        lines.append(
+            f"| {cell(item['bottleneck'])} | {cell(item['symptom'])} | {cell(item['remedy'])} | {links(item['sources'])} |"
+        )
+    lines += [
         "",
         "</details>",
-    ])
+        "",
+        "## How to read the evidence",
+        "",
+        (
+            "Each finding names its setting and points to a passage, table or figure in the linked source. "
+            "A single report can support several kinds of evidence."
+        ),
+        "",
+    ]
+    for label, description in config["evidence"].items():
+        lines.append(f"- **{label.capitalize()}** — {description}")
+    lines += [
+        "",
+        (
+            "Open questions and proposed experiments appear in the guides. "
+            "[See the inclusion rules](docs/curation-rubric.md)."
+        ),
+        "",
+    ]
+    for section in config["sections"]:
+        lines += [f"## {section['title']}", ""]
+        if section["id"] == "infrastructure":
+            lines += [
+                "For reusable systems and examples, see [RL Infrastructure](#rl-infrastructure).",
+                "",
+            ]
+        groups = section.get("groups", {None: None})
+        if len(groups) > 1:
+            lines += [" · ".join(f"[{g}](#{anchor(g)})" for g in groups.values()), ""]
+        for key, label in groups.items():
+            if label:
+                lines += [f"### {label}", ""]
+            lines += ["| Source and setting | Finding and evidence |", "|:---|:---|"]
+            entries = [s for s in sources if s["section"] == section["id"] and s.get("group") == key]
+            for source in sorted(entries, key=lambda s: (-s["year"], s["title"].casefold())):
+                lines.append(source_row(source, config))
+            lines.append("")
+        lines += ["[Back to topics](#browse-by-topic)", ""]
 
-    # Related Awesome Lists
-    lines.extend([
+    lines += [
+        "## RL Infrastructure",
         "",
-        "## Related Awesome Lists",
-        "",
-        "Looking for adjacent topics intentionally kept out of scope here?",
-        "",
-    ])
+        (
+            "These projects let teams reuse environments, feedback and training systems across tasks. "
+            "For measured effects on learning, see [systems research](#rl-infrastructure-and-systems). "
+            "Algorithm implementations appear alongside their papers."
+        ),
+    ]
+    for layer, title in config["infra_layers"].items():
+        lines += [
+            "",
+            f"### {title}",
+            "",
+            "| Project | Domain | Scaling focus | Example |",
+            "|:---|:---|:---|:---|",
+        ]
+        for project in infrastructure:
+            if project["layer"] != layer:
+                continue
+            name = f"[**{cell(project['name'])}**]({project['url']})"
+            domain = config["infra_domains"][project["domain"]]
+            example = f"[{cell(project['example'])}]({project['reference']})"
+            lines.append(f"| {name} | {cell(domain)} | {cell(project['focus'])} | {example} |")
+    lines += ["", "<details>", "<summary>Tag glossary</summary>", "", "| Tag | Meaning |", "|:---|:---|"]
+    for tag, desc in config["tags"].items():
+        lines.append(f"| `{tag}` | {cell(desc)} |")
+    lines += ["", "</details>", "", "## Related lists", ""]
     for rel in config["related_lists"]:
-        lines.append(f"- [**{rel['name']}**]({rel['url']}) — {rel['focus'].strip()}")
-
-    # Contributing & Maintenance
-    lines.extend([
+        lines.append(f"- [{rel['name']}]({rel['url']}) — {rel['focus']}")
+    lines += [
         "",
-        "## Contributing & Maintenance",
+        "## Contributing",
         "",
-        "We prioritize **signal-to-noise ratio over raw volume**. Before opening a Pull Request:",
+        (
+            "For a [research finding](docs/curation-rubric.md), edit [the source registry](data/sources.yaml) "
+            "and relevant [reading routes](data/roadmap.yaml). For [RL infrastructure](docs/curation-rubric.md#rl-infrastructure), "
+            "add a reusable system and a concrete example to [the infrastructure list](data/infrastructure.yaml). "
+            "The [configuration](data/config.yaml) defines sections and tags."
+        ),
         "",
-        "1. Review the inclusion boundary and 5-point rubric in [docs/curation-rubric.md](docs/curation-rubric.md).",
-        "2. Edit the canonical YAML files under `data/` (`data/papers.yaml`, `data/codebases.yaml`, `data/roadmap.yaml`) rather than editing `README.md` directly.",
-        "3. Regenerate `README.md` and validate locally:",
+        "From the repository root, use Python 3.11+ and PyYAML.",
         "",
         "```bash",
+        "python3 -m pip install pyyaml",
         "python3 scripts/render_readme.py",
         "python3 scripts/validate.py",
+        "python3 -m unittest discover -s tests",
         "```",
         "",
-        "For details on the biweekly scheduled maintenance workflow, see [docs/maintenance-sop.md](docs/maintenance-sop.md).",
+        (
+            "A [biweekly review](docs/maintenance-sop.md) proposes updates through a single pull request. "
+            "A human reviews every merge."
+        ),
         "",
-    ])
-
+    ]
     return "\n".join(lines)
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Render README.md from data/*.yaml.")
-    parser.add_argument(
-        "--check",
-        action="store_true",
-        help="Check whether README.md is up to date without modifying it.",
-    )
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="Check README without writing.")
     args = parser.parse_args()
-
     rendered = render_readme()
     if args.check:
-        if not README_PATH.exists():
-            print("ERROR: README.md does not exist.", file=sys.stderr)
+        if not README_PATH.exists() or README_PATH.read_text(encoding="utf-8") != rendered:
+            print("README.md is stale. Run python3 scripts/render_readme.py", file=sys.stderr)
             return 1
-        current = README_PATH.read_text(encoding="utf-8")
-        if current != rendered:
-            print(
-                "ERROR: README.md is out of sync with data/*.yaml. "
-                "Run `python3 scripts/render_readme.py`.",
-                file=sys.stderr,
-            )
-            return 1
-        print("OK: README.md is in sync with data/*.yaml.")
-        return 0
-
-    README_PATH.write_text(rendered, encoding="utf-8")
-    print(f"Rendered {README_PATH} successfully.")
+        print("README.md matches the catalog.")
+    else:
+        README_PATH.write_text(rendered, encoding="utf-8")
+        print(f"Rendered {README_PATH}")
     return 0
 
 

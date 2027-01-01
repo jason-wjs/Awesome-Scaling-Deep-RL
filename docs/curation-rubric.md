@@ -1,81 +1,118 @@
-# Curation Rubric & Inclusion Charter
+# Curation charter for Awesome Scaling RL
 
-`Awesome-Scaling-Deep-RL` is a **high-signal knowledge base**, not an automated arXiv feed.
-Both human contributors and the biweekly maintenance agent MUST evaluate every candidate paper
-against this rubric before adding it to `data/papers.yaml`.
+A useful entry answers a question about scaling reinforcement learning and tells readers
+where to check the answer. Papers, technical reports and engineering posts can all
+qualify. Apply the same test to robotics, control, games, language and tool-using agents.
 
----
+Sections 1–4 cover research findings. For a software project, use the
+[RL Infrastructure criteria](#rl-infrastructure).
 
-## 1. Hard Scope Gate (Pass/Fail)
+## 1. Choose the question
 
-A candidate paper passes the scope gate **only if** its primary evidence concerns scaling
-behavior, scaling failure mechanisms, or remedies for scaling **under an RL objective**
-(value learning, actor-critic, policy gradient, self-play, or offline RL with value/policy improvement).
+- **Policy performance** asks how a change in resources affects learning on a defined
+  task. Examples include return at fixed compute, time to a score, the effect of stale
+  rollouts on learning, and a failure mode that limits larger training runs.
+- **Capability acquisition** asks how much effort it takes to add reliable behaviors.
+  Examples include adaptation budgets, task coverage at a fixed threshold, the number
+  of reward-design iterations and the time to port a skill. Keep different tasks,
+  different embodiments and repeated evaluations of a task distinct.
 
-### Automatically Excluded (Do Not Add)
-Record rejected borderline candidates in `data/rejected.yaml` with a `reason_code` so future
-maintenance runs do not re-evaluate them.
+Require an explicit connection to policy or value improvement under an RL objective.
+A measured system constraint can qualify when the source explains its role in that
+learning loop. A model-based agent qualifies when the evidence connects the resource
+to policy learning or task performance. Pure pretraining, imitation, prediction quality,
+generic cluster benchmarks and leaderboard scores alone fall outside the scope.
 
-- `out-of-scope-imitation`: Pure imitation learning, behavioral cloning scaling, VLA / robot
-  foundation model pretraining, or supervised trajectory modeling (Decision Transformer, Gato, etc.).
-- `out-of-scope-world-model`: Pure model-based RL or world-model scaling unless the central
-  analysis directly dissects an RL-objective value/policy scaling bottleneck.
-- `out-of-scope-llm-benchmark`: LLM reasoning model releases, synthetic data/prompt recipes,
-  SFT/distillation pipelines, or benchmark-chasing RLVR reports lacking generalizable RL scaling
-  laws or optimization mechanisms.
-- `engineering-only`: Systems or application papers that merely say "large-scale" without
-  ablation or analysis of scaling axes, throughput-stability trade-offs, or RL bottlenecks.
-- `insufficient-scaling-evidence`: Incremental algorithm tweaks evaluated only at a single small
-  scale without controlled scaling sweeps or mechanistic diagnostics.
+A domain-specific result can stand on its own. State what the authors evaluated.
+Label any cross-domain proposal as an experiment in a guide.
 
----
+## 2. Classify each finding
 
-## 2. Special Gate for `Transferable Insights from LLM-RL`
+| Label | Minimum support | Limit on the claim |
+|:---|:---|:---|
+| `controlled` | A baseline, ablation or sweep with the varied quantity and evaluation identified | State what varied together. A matched per-run budget may still cost more across many runs. |
+| `analysis` | An explicit derivation, proposition or model | Include the relevant assumptions. A result about one estimator applies to that estimator. |
+| `systems` | A trace, measurement or diagnostic of a named stack with an RL consequence | Keep throughput, utilization, numerical agreement and policy quality distinct. |
+| `field` | A first-party training or deployment observation with a metric and setting | Attribute it to the team, give denominators where available and flag selection effects. |
 
-Papers from LLM-RL / RLVR are held to an **extra transferability bar** and MUST be placed in
-the isolated `llm-rl-transfer` section:
+The labels describe how each result was obtained. A technical report can contain
+a controlled experiment. A paper can report a field observation. Hypotheses belong in
+guides with a proposed test.
 
-1. **Generalizable Mechanism:** The core contribution must analyze a fundamental RL scaling
-   phenomenon (e.g., compute scaling curve fitting, asynchronous staleness bounds, entropy
-   collapse dynamics, clipping/importance-sampling bias, critic-free advantage variance).
-2. **Language-Agnostic Insight:** The takeaway must remain meaningful if you replace tokens
-   with continuous/discrete control actions (i.e., not a prompt template, CoT formatting trick,
-   or math-verifier engineering hack).
-3. **Controlled Evidence:** Must include systematic ablations or multi-scale sweeps supporting
-   the claimed mechanism.
+## 3. Score a candidate before proposing it
 
----
+Award one point for each criterion. The first three are mandatory. Require at least
+**4/5** and include the score and evidence in the pull request.
 
-## 3. Five-Point Quality Rubric (Minimum 4/5 to Propose)
+1. **Relevance.** Names a scaled resource, cost or failure mechanism tied to one track.
+2. **Verification.** A primary source supports the finding at a named figure, table,
+   section, page or post heading. Verify the version, title, venue or team, year and links.
+3. **Bounded conclusion.** Identifies the baseline or context, measured effect and
+   important uncertainty. Distinguishes an observation from an explanation.
+4. **Additional value.** Adds a missing constraint, replication, conflicting result or
+   practical comparison to the current collection.
+5. **Depth.** Gives enough detail to inspect the trade-off through a sweep, derivation,
+   matched comparison, detailed trace or deployment breakdown.
 
-Score every candidate on five binary criteria (1 point each):
+Reject unsubstantiated speedups, release announcements, demos without a measurement
+protocol, and results with no identifiable RL contribution. A social post can lead to a
+source. Cite the underlying experiment. A missing resource breakdown stays unknown.
 
-1. **Explicit Scaling Axis or Failure Mechanism:** Clearly isolates at least one axis (model size,
-   depth, width, sparsity, batch size, parallel envs, UTD/replay, data, compute, async staleness,
-   horizon) or diagnoses a specific RL scaling failure mode.
-2. **Controlled Empirical or Theoretical Evidence:** Includes multi-scale sweeps, controlled
-   ablations, or rigorous analysis—not a single headline curve.
-3. **Primary-Source Verification:** Title, authors, venue/year, arXiv/OpenReview/PMLR URL, and
-   any official code/project links are verified directly from primary sources (never from memory).
-4. **Non-Redundant Signal:** Adds a genuinely new finding, axis, paradigm, or remedy not already
-   fully superseded by an existing entry in `data/papers.yaml`.
-5. **Conservative Claimability:** The paper's actual experimental scope supports a crisp,
-   falsifiable 1–2 sentence `finding` without hype or over-generalization.
+## 4. Record a source once
 
-- **Score 4–5/5:** Eligible to propose in a Pull Request.
-- **Score ≤ 3/5:** Reject and log in `data/rejected.yaml` if it is a prominent borderline paper
-  likely to resurface in future searches.
+Use [sources.yaml](../data/sources.yaml) and the vocabularies in
+[config.yaml](../data/config.yaml). Pick one primary section and use multiple claims
+when the evidence differs. A source can appear on both reading routes.
 
----
+| Field | Convention |
+|:---|:---|
+| `id`, `short_name`, `title` | Stable lowercase slug, short display label and original source title |
+| `kind`, `venue`, `year` | `paper`, `report` or `blog` plus venue or issuing organization and publication year. Optional `venue_url` links to the official proceedings. |
+| `url`, `arxiv_id` | Official HTTPS URL and unversioned, quoted arXiv ID when available. For a version-specific result, pin the URL and include the revision in the locator. |
+| `section`, `group` | A topic ID and, for sections with groups, the group ID |
+| `domains`, `tags` | One or more settings and 2–6 topical tags |
+| `claims` | One or more records with `track`, `evidence`, `locator` and a concise `finding` |
+| `code`, `project` | Optional official links. Omit when unverified. |
+| `added_at`, `verified_at`, `notes` | Quoted ISO dates and optional verification context. Preserve the original addition date. |
 
-## 4. Writing Style for `Axis / Finding`
+For example, [FUSE](../README.md#source-flexion-fuse) reports a training curve, a
+hardware check and development costs. Each observation gets its own locator. The
+[OpenAI Five entry](../README.md#source-openai-five) narrows a long report to an
+experiment with artificial delay.
 
-- **Be concrete and conservative:** State *what was scaled*, *in what regime* (e.g., online
-  value-based RL, massively parallel PPO, offline goal-conditioned RL), and *what changed*.
-- **Avoid empty phrasing:** Never write *"Studies scaling in RL"* or *"Achieves state-of-the-art performance."*
-- **Tag discipline:** Use 2–6 tags strictly from the whitelist in `data/config.yaml`. Do not invent
-  ad-hoc tags without updating `data/config.yaml` and justifying why a new tag is needed.
-- **Official links only:** Only populate `code` and `project` with **official** author/lab
-  repositories or project pages—never third-party unofficial reproductions. Set `stars_repo: false`
-  when the official code lives inside a giant monorepo (e.g., `google-research/google-research` or
-  `google/dopamine`) so star badges stay honest.
+Record recurring borderline exclusions in [rejected.yaml](../data/rejected.yaml).
+Revisit a decision when a primary source changes, new evidence appears or the charter
+changes. Move the record in a single PR and explain what changed.
+
+## RL Infrastructure
+
+The [infrastructure list](../data/infrastructure.yaml) helps readers choose a system
+to run an RL experiment. Use the following engineering criteria for a project. The
+research score above applies separately to claims about its effect on learning.
+
+1. **Identify a bottleneck.** What limits experience generation, feedback, training
+   throughput or the ability to add another task?
+2. **Describe what carries over.** Name the interface or execution mechanism that
+   another task or team can reuse.
+3. **Show it in use.** Link to an official example, integration, deployment guide or
+   catalog finding that demonstrates the capability. Check the current version.
+   A paper is optional. Star counts do not establish engineering value.
+
+Choose one primary layer per project.
+
+- **Environment & Feedback Infrastructure** includes parallel robot environments,
+  task execution and reusable scoring. For example, mjlab provides environment
+  components on top of MuJoCo Warp. Verifiers brings task definitions and scoring
+  into both training and evaluation.
+- **Rollout & Training Infrastructure** includes vectorized sampling, distributed
+  execution and trainers shared across simulators. RSL-RL qualifies because several
+  simulation frameworks share its GPU training interface.
+
+Keep algorithm implementations such as FastTD3 with their research sources. Exclude
+standalone benchmarks, general physics engines and general compute libraries. A
+benchmark suite can qualify through a reusable RL environment or execution interface.
+
+Use one record with `name`, `url`, `layer`, `domain`, `focus`, `example`, `reference`
+and a quoted `verified_at` date. Use the layer and domain keys from
+[config.yaml](../data/config.yaml). The example label links to an HTTPS reference
+or a quoted `#source-<id>` in the research catalog.

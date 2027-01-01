@@ -1,116 +1,84 @@
-# Problem-Driven Reading Roadmap & Mechanism Matrix
-# Every paper_id referenced here is cross-checked against data/papers.yaml by scripts/validate.py.
-
+# Each reading route links only to sources with a claim on that track.
 reading_roadmap:
-  - question: "Do predictable scaling laws even exist in deep RL?"
-    guidance: >-
-      Start with empirical compute- and data-optimal scaling studies across self-play, value-based
-      off-policy RL, and large-scale LLM policy-gradient compute allocation.
-    papers:
-      - rybkin-2025-value-scales-predictably
-      - fu-2025-compute-optimal-value-rl
-      - hilton-2023-single-agent-scaling-laws
-      - khatri-2025-scalerl
-  - question: "Why does making my RL network wider or deeper hurt performance—and how do I fix it?"
-    guidance: >-
-      Look at architectural simplicity bias, hyperspherical normalization, static sparsity, MoE
-      routing, categorical value losses, and depth scaling in goal-conditioned RL.
-    papers:
-      - lee-2025-simba
-      - lee-2025-simbav2
-      - wang-2025-1000-layer-crl
-      - obando-ceron-2024-moe-rl
-      - ma-2025-network-sparsity-drl
-      - farebrother-2024-stop-regressing
-  - question: "How do I scale on-policy RL (PPO) across thousands to 1M parallel environments without plateauing?"
-    guidance: >-
-      Combine foundational PPO ablations with modern GPU-parallel scaling fixes: staggered resets,
-      environment splitting/aggregation, adaptive batch sizing, and 1M-env hyperparameter co-scaling.
-    papers:
-      - andrychowicz-2020-what-matters-on-policy
-      - rudin-2021-walk-in-minutes
-      - singla-2024-sapg
-      - bharthulwar-2025-staggered-resets
-      - beukman-2026-ppo-1m-envs
-      - park-2026-adaptive-batch-scaling
-  - question: "How do I scale off-policy / critic capacity and high UTD ratios without TD-overfitting?"
-    guidance: >-
-      Pair critic ensembles or regularized wide critics with resets, categorical targets, and
-      GPU-parallel off-policy collection to win on both sample and wall-clock efficiency.
-    papers:
-      - chen-2021-redq
-      - doro-2023-replay-ratio-barrier
-      - nauman-2024-bro
-      - li-2023-parallel-q-learning
-      - seo-2025-fasttd3
-  - question: "Why do RL agents stop learning over time (plasticity loss, churn, rank collapse)?"
-    guidance: >-
-      Read the core diagnostic chain: implicit under-parameterization, primacy bias, dormant neurons,
-      effective learning rate decay under normalization, and policy/value churn.
-    papers:
-      - kumar-2021-implicit-under-param
-      - nikishin-2022-primacy-bias
-      - sokar-2023-dormant-neuron
-      - lyle-2024-normalization-elr
-      - tang-2024-chain-churn
-      - park-2025-horizon-reduction
-  - question: "What optimization lessons from LLM-RL actually transfer to general deep RL?"
-    guidance: >-
-      Focus on general mechanisms: predictable compute curves, async staleness control, entropy
-      collapse laws, and unbiased/asymmetric policy-gradient clipping.
-    papers:
-      - khatri-2025-scalerl
-      - fu-2025-areal
-      - cui-2025-entropy-mechanism
-      - liu-2025-dr-grpo
-      - yu-2025-dapo
+  - track: performance
+    question: Where should the next GPU-hour go?
+    guidance: Compare model size, batch size and updates per interaction at fixed return. Record the evaluation budget too.
+    sources: [fu-2025-compute-optimal-value-rl, dreamerv3, khatri-2025-scalerl, deepseek-r1-zero]
+  - track: performance
+    question: Why did a wider or deeper network hurt?
+    guidance: Check the backbone, normalization and value target before scaling again.
+    sources: [lee-2025-simba, wang-2025-1000-layer-crl, dong-2026-tql, farebrother-2024-stop-regressing]
+  - track: performance
+    question: Can PPO use a million environments?
+    guidance: Vary rollout count separately from minibatch size, reset timing and the difficulty of initial states.
+    sources: [beukman-2026-ppo-1m-envs, bharthulwar-2025-staggered-resets, success-guided-sampling]
+  - track: performance
+    question: How many updates can a replay buffer support?
+    guidance: Compare critic capacity and replay age at the same interaction budget.
+    sources: [fedus-2020-revisiting-replay, chen-2021-redq, doro-2023-replay-ratio-barrier, nauman-2024-bro]
+  - track: performance
+    question: Why did more workers slow down learning?
+    guidance: Measure policy lag separately from numerical drift and time spent waiting for a group.
+    sources: [openai-five, rocket, tinker-kl0, sao]
+  - track: performance
+    question: When is another rollout worth paying for?
+    guidance: Inspect the objective, variation within a group and grading cost.
+    sources: [maxrl, yu-2025-dapo, gdpo, mimo-v26]
+  - track: acquisition
+    question: Is it cheaper to adapt an existing policy?
+    guidance: Compare fine-tuning and scratch runs with the same downstream budget. Account for initial training separately.
+    sources: [xland, kumar-2023-offline-q-scales, robofume]
+  - track: acquisition
+    question: When does one policy cover more skills?
+    guidance: Compare joint training with combining specialists. Match the task mix and report aggregate compute across specialists.
+    sources: [alpha-nist, automate, springenberg-2024-offline-ac-scales]
+  - track: acquisition
+    question: Can we reuse reward and evaluation work?
+    guidance: Track search trials, validation cost and engineering interventions when moving to another task.
+    sources: [eureka, dr-eureka, autoenvscaling, mimo-v26]
+  - track: acquisition
+    question: How much effort does a new robot or skill take?
+    guidance: Separate ports from first builds. Count failed attempts and check the hardware reliability threshold.
+    sources: [flexion-fuse, hil-serl, robofume]
 
 mechanism_matrix:
-  - bottleneck: Non-stationary targets & TD-overfitting
-    symptom: Larger critics or higher UTD ratios fit noisy early targets and collapse on new data.
-    remedy: Categorical cross-entropy value losses (HL-Gauss), strong regularization, critic ensembles, compute-optimal UTD/batch allocation.
-    papers:
-      - farebrother-2024-stop-regressing
-      - nauman-2024-bro
-      - rybkin-2025-value-scales-predictably
-      - fu-2025-compute-optimal-value-rl
-  - bottleneck: Plasticity loss, primacy bias & dormant neurons
-    symptom: Agent stops adapting to later transitions; active feature rank and non-zero activations decay.
-    remedy: Periodic full/partial resets, dormant neuron recycling, Normalize-and-Project, hyperspherical normalization, static network sparsity.
-    papers:
-      - nikishin-2022-primacy-bias
-      - sokar-2023-dormant-neuron
-      - lyle-2024-normalization-elr
-      - lee-2025-simbav2
-      - ma-2025-network-sparsity-drl
-  - bottleneck: Feature rank collapse & attention collapse
-    symptom: Wide MLPs or Transformer critics collapse to low-rank representations or degenerate attention distributions.
-    remedy: Residual simplicity-bias blocks, Soft MoE routing, attention entropy control, self-supervised/contrastive depth scaling.
-    papers:
-      - kumar-2021-implicit-under-param
-      - lee-2025-simba
-      - obando-ceron-2024-moe-rl
-      - dong-2026-tql
-      - wang-2025-1000-layer-crl
-  - bottleneck: Parallel rollout synchronization & PPO stagnation
-    symptom: Scaling parallel envs or batch size saturates early or oscillates around suboptimal plateaus.
-    remedy: Staggered environment resets, Split-and-Aggregate policies, adaptive batch scaling, fixed-minibatch 1M-env co-scaling.
-    papers:
-      - bharthulwar-2025-staggered-resets
-      - singla-2024-sapg
-      - park-2026-adaptive-batch-scaling
-      - beukman-2026-ppo-1m-envs
-  - bottleneck: Value/policy churn & async staleness
-    symptom: Rapid distribution shift across updates or stale async trajectories destabilize policy improvement.
-    remedy: Churn regularization (CHAIN), V-trace / decoupled staleness-aware PPO objectives.
-    papers:
-      - tang-2024-chain-churn
-      - petrenko-2020-sample-factory
-      - fu-2025-areal
-  - bottleneck: Entropy collapse & long-horizon credit decay
-    symptom: Exploration vanishes prematurely under scaled policy gradients, or value errors explode over long horizons.
-    remedy: Asymmetric clipping (Clip-Higher), covariance-controlled updates (Clip-Cov / KL-Cov), hierarchical value/policy horizon reduction.
-    papers:
-      - cui-2025-entropy-mechanism
-      - yu-2025-dapo
-      - park-2025-horizon-reduction
+  - bottleneck: TD overfitting
+    symptom: Bigger batches increase value error in a small critic.
+    remedy: Sweep critic size and update ratio jointly. Compare categorical targets with regression.
+    sources: [fu-2025-compute-optimal-value-rl, farebrother-2024-stop-regressing]
+  - bottleneck: Plasticity loss
+    symptom: The policy stops adapting while weight norms or dormant unit counts rise.
+    remedy: Compare parameter resets, norm control and dormant unit recycling separately.
+    sources: [nikishin-2022-primacy-bias, lyle-2024-normalization-elr, sokar-2023-dormant-neuron]
+  - bottleneck: Representation collapse
+    symptom: Effective feature rank or attention entropy falls as capacity grows.
+    remedy: Inspect features and attention maps before testing sparsity or entropy control.
+    sources: [kumar-2021-implicit-under-param, ma-2025-network-sparsity-drl, dong-2026-tql]
+  - bottleneck: Parallel rollout correlation
+    symptom: More environments yield similar trajectories and synchronized resets.
+    remedy: Stagger resets or vary behavior across workers while keeping the total batch fixed.
+    sources: [bharthulwar-2025-staggered-resets, singla-2024-sapg]
+  - bottleneck: Policy lag
+    symptom: Throughput rises while trajectories span more learner versions.
+    remedy: Log generation and queue delays separately. Compare a bounded queue with a synchronous run.
+    sources: [openai-five, rocket, fu-2025-areal]
+  - bottleneck: Numerical mismatch
+    symptom: Trainer and sampler disagree even at identical weights.
+    remedy: Replay the same inputs in both engines before changing the optimizer.
+    sources: [tinker-kl0, score-centering, intellect-4]
+  - bottleneck: Exploration or credit assignment
+    symptom: Entropy shrinks early or progress stalls on longer tasks.
+    remedy: Check action diversity and the effective horizon separately.
+    sources: [cui-2025-entropy-mechanism, park-2025-horizon-reduction]
+  - bottleneck: Feedback saturation
+    symptom: Most rollout groups contain only passes or only failures.
+    remedy: Measure the fraction of usable groups and compare resampling with richer grading at equal cost.
+    sources: [yu-2025-dapo, mimo-v26]
+  - bottleneck: Negative transfer
+    symptom: Average success drops as a shared policy takes on more tasks.
+    remedy: Re-evaluate the original tasks separately and compare against a specialist at matched total cost.
+    sources: [automate, alpha-nist]
+  - bottleneck: Simulation mismatch
+    symptom: Simulated success rises while hardware failures persist.
+    remedy: Match starting poses across simulation and hardware, then test the revised setup on held-out cases.
+    sources: [dr-eureka, flexion-fuse]

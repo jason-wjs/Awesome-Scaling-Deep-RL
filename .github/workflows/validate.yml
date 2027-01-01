@@ -23,3 +23,6 @@ jobs:
 
       - name: Validate YAML schemas, cross-references, and README sync
         run: python3 scripts/validate.py
+
+      - name: Run offline catalog regression tests
+        run: python3 -m unittest discover -s tests -v
