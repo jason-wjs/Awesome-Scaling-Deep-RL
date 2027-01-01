@@ -2,12 +2,8 @@ repo:
   name: Awesome Scaling RL
   owner: jason-wjs
   slug: Awesome-Scaling-RL
-  tagline: A highly curated collection of papers, technical reports, engineering insights, and infrastructure for scaling reinforcement learning.
-  scope: >-
-    We curate for insight, not for coverage. Every entry answers how compute,
-    experience, feedback or systems design turn into stronger policies or lower-cost
-    capability acquisition—through a measured trade-off, a scaling law, a failure mode
-    or transferable first-hand engineering practice.
+  tagline: How do we turn more compute, experience, and feedback into more capable agents?
+  scope: A collection of resources on scaling reinforcement learning across games, control, robotics, and language agents.
 
 tracks:
   performance:
@@ -16,7 +12,7 @@ tracks:
     measure: Hold the task and evaluation fixed. Compare return at a fixed budget or time and GPU-hours to a target score.
   acquisition:
     title: Capability acquisition
-    question: What does it cost to add the next reliable skill?
+    question: What does it cost to acquire the next reliable skill?
     measure: Fix a reliability threshold. Count distinct tasks, new robot ports, failed attempts, engineering time and compute separately.
 
 sections:
@@ -87,12 +83,6 @@ infra_domains:
   general: General RL
 
 whats_new:
-  - date: "2027-01-02"
-    summary: >-
-      **Curate for insight, not for coverage.** Updated the [curation charter](docs/curation-rubric.md)
-      and [biweekly review](docs/maintenance-sop.md) to admit vetted practitioner essays and technical
-      talks, add a `practice` evidence label, focus discovery on task/environment and reward/verifier
-      bottlenecks, and enforce soft catalog size budgets with replacement and pruning.
   - date: "2027-01-01"
     summary: >-
       **Two ways to read [Flexion FUSE](#source-flexion-fuse).** Figure 3 asks how much

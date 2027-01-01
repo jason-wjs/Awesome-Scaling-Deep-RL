@@ -7,18 +7,16 @@
 [![Sources](https://img.shields.io/badge/Sources-65-blue.svg)](#browse-by-topic)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/jason-wjs/Awesome-Scaling-RL/pulls)
 
-**A highly curated collection of papers, technical reports, engineering insights, and infrastructure for scaling reinforcement learning.**
+**How do we turn more compute, experience, and feedback into more capable agents?**
 
-Explore 56 papers, 7 technical reports and 2 engineering/research blogs on scaling reinforcement learning across games, control, robotics and language agents.
+A collection of resources on scaling reinforcement learning across games, control, robotics, and language agents.
 
-We curate for insight, not for coverage. Every entry answers how compute, experience, feedback or systems design turn into stronger policies or lower-cost capability acquisition—through a measured trade-off, a scaling law, a failure mode or transferable first-hand engineering practice.
-
-| Start here | What to measure |
+| Start here | Key question |
 |:---|:---|
-| [**Policy performance**](#policy-performance)<br>How much better can one policy get with a larger budget? | Hold the task and evaluation fixed. Compare return at a fixed budget or time and GPU-hours to a target score. |
-| [**Capability acquisition**](#capability-acquisition)<br>What does it cost to add the next reliable skill? | Fix a reliability threshold. Count distinct tasks, new robot ports, failed attempts, engineering time and compute separately. |
+| [**Policy Performance**](#policy-performance) | How much better can one policy get with a larger budget? |
+| [**Capability Acquisition**](#capability-acquisition) | What does it cost to acquire the next reliable skill? |
 
-[Reading guides](#reading-guides) · [Diagnostics](#diagnostics) · [RL Infrastructure (10)](#rl-infrastructure) · [Curation](docs/curation-rubric.md) · [Contribute](#contributing)
+[Reading Guides](#reading-guides) · [Diagnostics](#diagnostics) · [RL Infrastructure](#rl-infrastructure) · [Contributing](#contributing)
 
 ## Browse by topic
 
@@ -34,7 +32,6 @@ We curate for insight, not for coverage. Every entry answers how compute, experi
 
 ### What's new
 
-- **2027-01-02** — **Curate for insight, not for coverage.** Updated the [curation charter](docs/curation-rubric.md) and [biweekly review](docs/maintenance-sop.md) to admit vetted practitioner essays and technical talks, add a `practice` evidence label, focus discovery on task/environment and reward/verifier bottlenecks, and enforce soft catalog size budgets with replacement and pruning.
 - **2027-01-01** — **Two ways to read [Flexion FUSE](#source-flexion-fuse).** Figure 3 asks how much training improves success on a skill. Figures 7–8 ask how much work the next skill or robot takes. [See how to measure both](docs/topics/capability-acquisition.md).
 
 [Full changelog](docs/changelog.md)
@@ -50,6 +47,8 @@ We curate for insight, not for coverage. Every entry answers how compute, experi
 
 ### Policy performance
 
+Hold the task and evaluation fixed. Compare return at a fixed budget or time and GPU-hours to a target score.
+
 | Question | First check | Read the evidence |
 |:---|:---|:---|
 | **Where should the next GPU-hour go?** | Compare model size, batch size and updates per interaction at fixed return. Record the evaluation budget too. | [Compute-Optimal Value RL](#source-fu-2025-compute-optimal-value-rl) · [DreamerV3](#source-dreamerv3) · [ScaleRL](#source-khatri-2025-scalerl) · [R1-Zero](#source-deepseek-r1-zero) |
@@ -60,6 +59,8 @@ We curate for insight, not for coverage. Every entry answers how compute, experi
 | **When is another rollout worth paying for?** | Inspect the objective, variation within a group and grading cost. | [MaxRL](#source-maxrl) · [DAPO](#source-yu-2025-dapo) · [GDPO](#source-gdpo) · [MiMo-V2.6](#source-mimo-v26) |
 
 ### Capability acquisition
+
+Fix a reliability threshold. Count distinct tasks, new robot ports, failed attempts, engineering time and compute separately.
 
 | Question | First check | Read the evidence |
 |:---|:---|:---|

@@ -2,9 +2,8 @@
 
 ## v3.1 — 2027-01-02
 
-- Refined the repository positioning and subtitle around **highly curated** papers,
-  technical reports, engineering insights, and RL infrastructure (*curate for insight,
-  not for coverage*).
+- Restored the opening question and moved measurement guidance to the two reading
+  routes. The Sources badge shows the catalog total.
 - Expanded eligible source types (`kinds`) in [config.yaml](../data/config.yaml) and
   [validate.py](../scripts/validate.py) to include vetted `essay` (practitioner essays
   and long-form engineering articles) and `talk` (technical talks), alongside `paper`,

@@ -52,7 +52,7 @@ class CatalogTest(unittest.TestCase):
 
     def test_infrastructure_layers_render_once(self):
         readme = renderer.render_readme()
-        self.assertIn(f"[RL Infrastructure ({len(self.infrastructure)})](#rl-infrastructure)", readme)
+        self.assertIn("[RL Infrastructure](#rl-infrastructure)", readme)
         section = readme.split("## RL Infrastructure\n", 1)[1].split("<details>", 1)[0]
         for project in self.infrastructure:
             link = f"[**{project['name']}**]({project['url']})"
@@ -158,10 +158,17 @@ class CatalogTest(unittest.TestCase):
         self.assertIn("Practice · Verifier Probes", essay_row)
         self.assertIn("Technical talk", talk_row)
 
-        summary = renderer.format_kind_summary(
-            renderer.Counter({"paper": 2, "report": 1, "essay": 1, "talk": 0})
-        )
-        self.assertEqual(summary, "2 papers, 1 technical report and 1 practitioner essay")
+    def test_opening_links_questions_to_measurement_guidance(self):
+        readme = renderer.render_readme()
+        intro = readme.split("## Browse by topic", 1)[0]
+        self.assertIn(f"Sources-{len(self.sources)}-blue.svg", intro)
+        self.assertIn(f"**{self.config['repo']['tagline']}**", intro)
+        self.assertIn(self.config["repo"]["scope"], intro)
+        self.assertNotRegex(intro, r"\b\d+ (papers|technical reports|blogs|essays|talks)\b")
+        for track in self.config["tracks"].values():
+            self.assertIn(f"](#{renderer.anchor(track['title'])}) | {track['question']} |", intro)
+            self.assertNotIn(track["measure"], intro)
+            self.assertIn(f"### {track['title']}\n\n{track['measure']}", readme)
 
     def test_new_rejection_reasons_and_budget_warnings(self):
         for code in ("incremental-or-redundant", "promotional-only"):
