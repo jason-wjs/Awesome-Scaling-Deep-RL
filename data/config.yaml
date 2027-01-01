@@ -2,10 +2,12 @@ repo:
   name: Awesome Scaling RL
   owner: jason-wjs
   slug: Awesome-Scaling-RL
-  tagline: How do we turn more compute, experience, and feedback into more capable agents?
+  tagline: A highly curated collection of papers, technical reports, engineering insights, and infrastructure for scaling reinforcement learning.
   scope: >-
-    We look for a measured trade-off, a scaling law or a failure mode in the RL loop.
-    A higher benchmark score or a faster system alone cannot tell us which resource helped.
+    We curate for insight, not for coverage. Every entry answers how compute,
+    experience, feedback or systems design turn into stronger policies or lower-cost
+    capability acquisition—through a measured trade-off, a scaling law, a failure mode
+    or transferable first-hand engineering practice.
 
 tracks:
   performance:
@@ -49,12 +51,23 @@ evidence:
   controlled: A sweep, ablation or comparison with a stated baseline.
   analysis: A derivation or model under explicit assumptions.
   systems: A measured property of a particular training stack.
-  field: A result reported from an operating pipeline or deployment. Attribution can remain open.
+  field: A measured result reported from an operating pipeline or deployment. Attribution can remain open.
+  practice: First-hand engineering experience, failure patterns or diagnostic workflows from operating RL systems, without a controlled benchmark table.
 
 kinds:
   paper: Paper
   report: Technical report
-  blog: Engineering blog
+  blog: Engineering / research blog
+  essay: Practitioner essay
+  talk: Technical talk
+
+catalog_budget:
+  sources_target_min: 80
+  sources_review_ceiling: 120
+  infrastructure_target_min: 15
+  infrastructure_review_ceiling: 25
+  guides_target_min: 8
+  guides_review_ceiling: 12
 
 domains:
   games: Games
@@ -74,6 +87,12 @@ infra_domains:
   general: General RL
 
 whats_new:
+  - date: "2027-01-02"
+    summary: >-
+      **Curate for insight, not for coverage.** Updated the [curation charter](docs/curation-rubric.md)
+      and [biweekly review](docs/maintenance-sop.md) to admit vetted practitioner essays and technical
+      talks, add a `practice` evidence label, focus discovery on task/environment and reward/verifier
+      bottlenecks, and enforce soft catalog size budgets with replacement and pruning.
   - date: "2027-01-01"
     summary: >-
       **Two ways to read [Flexion FUSE](#source-flexion-fuse).** Figure 3 asks how much

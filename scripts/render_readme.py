@@ -43,6 +43,26 @@ def cell(value: str) -> str:
     return " ".join(value.split()).replace("|", "\\|")
 
 
+KIND_LABELS = (
+    ("paper", "paper", "papers"),
+    ("report", "technical report", "technical reports"),
+    ("blog", "engineering/research blog", "engineering/research blogs"),
+    ("essay", "practitioner essay", "practitioner essays"),
+    ("talk", "technical talk", "technical talks"),
+)
+
+
+def format_kind_summary(counts: Counter) -> str:
+    parts = []
+    for key, singular, plural in KIND_LABELS:
+        count = counts.get(key, 0)
+        if count:
+            parts.append(f"{count} {singular if count == 1 else plural}")
+    if len(parts) <= 1:
+        return parts[0] if parts else "0 entries"
+    return f"{', '.join(parts[:-1])} and {parts[-1]}"
+
+
 def source_row(source: dict, config: dict) -> str:
     title = cell(source["title"])
     citation = f'<a id="source-{source["id"]}"></a>[**{title}**]({source["url"]})'
@@ -93,8 +113,8 @@ def render_readme() -> str:
         f"**{repo['tagline']}**",
         "",
         (
-            f"Explore {kinds['paper']} papers, {kinds['report']} technical reports and {kinds['blog']} "
-            "engineering posts on reinforcement learning across games, control, robotics and language agents."
+            f"Explore {format_kind_summary(kinds)} on scaling reinforcement learning "
+            "across games, control, robotics and language agents."
         ),
         "",
         repo["scope"],

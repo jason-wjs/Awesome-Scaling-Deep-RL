@@ -12,7 +12,7 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 import render_readme as renderer
-from validate import validate_catalog, validate_markdown
+from validate import budget_warnings, validate_catalog, validate_markdown
 
 
 class CatalogTest(unittest.TestCase):
@@ -110,10 +110,76 @@ class CatalogTest(unittest.TestCase):
         self.sources[0] = source
         self.assertEqual(validate_catalog(*self.inputs), [])
         row = renderer.source_row(source, self.config)
-        self.assertIn("Engineering blog", row)
+        self.assertIn("Engineering / research blog", row)
         self.assertIn("Capability acquisition", row)
         self.assertIn(r"required \| fewer trials", row)
         self.assertNotIn("\n", row)
+
+    def test_practitioner_essay_talk_and_practice_evidence(self):
+        essay = deepcopy(self.sources[0])
+        essay.update(
+            id="practitioner-essay-example",
+            kind="essay",
+            title="Building Verifiable RL Tasks in Practice",
+            url="https://example.com/rl-tasks-essay",
+            venue="Independent Practitioner",
+        )
+        essay.pop("arxiv_id", None)
+        essay["claims"] = [
+            {
+                "track": "acquisition",
+                "evidence": "practice",
+                "locator": "Verifier Probes",
+                "finding": "Running targeted probe policies before full training surfaced reward loopholes early.",
+            }
+        ]
+        talk = deepcopy(self.sources[0])
+        talk.update(
+            id="technical-talk-example",
+            kind="talk",
+            title="Scaling Async RL Systems Talk",
+            url="https://example.com/rl-talk",
+            venue="RL Systems Seminar",
+        )
+        talk.pop("arxiv_id", None)
+        talk["claims"] = [
+            {
+                "track": "performance",
+                "evidence": "systems",
+                "locator": "18:30–24:00",
+                "finding": "Queue staleness dominated learner throughput once rollout generation exceeded two minutes.",
+            }
+        ]
+        self.sources.extend([essay, talk])
+        self.assertEqual(validate_catalog(*self.inputs), [])
+        essay_row = renderer.source_row(essay, self.config)
+        talk_row = renderer.source_row(talk, self.config)
+        self.assertIn("Practitioner essay", essay_row)
+        self.assertIn("Practice · Verifier Probes", essay_row)
+        self.assertIn("Technical talk", talk_row)
+
+        summary = renderer.format_kind_summary(
+            renderer.Counter({"paper": 2, "report": 1, "essay": 1, "talk": 0})
+        )
+        self.assertEqual(summary, "2 papers, 1 technical report and 1 practitioner essay")
+
+    def test_new_rejection_reasons_and_budget_warnings(self):
+        for code in ("incremental-or-redundant", "promotional-only"):
+            self.rejected.append(
+                {
+                    "title": f"Sample rejected work {code}",
+                    "url": f"https://example.com/{code}",
+                    "reviewed_at": "2027-01-02",
+                    "reason_code": code,
+                    "reason": "Lacks distinct scaling insight beyond existing catalog entries.",
+                }
+            )
+        self.assertEqual(validate_catalog(*self.inputs), [])
+        self.assertEqual(budget_warnings(self.config, self.sources, self.infrastructure), [])
+        self.config["catalog_budget"]["sources_review_ceiling"] = len(self.sources)
+        self.config["catalog_budget"]["infrastructure_review_ceiling"] = len(self.infrastructure)
+        warns = budget_warnings(self.config, self.sources, self.infrastructure)
+        self.assertEqual(len(warns), 2)
 
     def test_invalid_classification(self):
         for field in ("kind", "section", "group", "domains", "tags"):
