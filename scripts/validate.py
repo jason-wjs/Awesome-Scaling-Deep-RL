@@ -17,7 +17,6 @@ import yaml
 from render_readme import README_PATH, ROOT, anchor, load_yaml, render_readme
 
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
-REPO = re.compile(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")
 ARXIV = re.compile(r"\d{4}\.\d{4,5}")
 REASONS = {
     "out-of-scope-imitation",
@@ -55,7 +54,7 @@ def identity(url: str) -> str:
     return parts.netloc.lower() + parts.path.rstrip("/") + ("?" + query if query else "")
 
 
-def validate_catalog(config, sources, roadmap, codebases, rejected) -> list[str]:
+def validate_catalog(config, sources, roadmap, infrastructure, rejected) -> list[str]:
     errors = []
 
     def check(condition, message):
@@ -96,7 +95,11 @@ def validate_catalog(config, sources, roadmap, codebases, rejected) -> list[str]
     )
     for key, item in tracks.items():
         strings(item, ["title", "question", "measure"], key)
-    for key in ("domains", "kinds", "evidence", "tags"):
+    check(
+        set(config["infra_layers"]) == {"environment", "training"},
+        "Expected both RL infrastructure layers",
+    )
+    for key in ("domains", "kinds", "evidence", "tags", "infra_layers", "infra_domains"):
         for slug, description in config[key].items():
             check(SLUG.fullmatch(slug) and nonempty(description), f"Invalid {key} definition: {slug}")
     sections = {}
@@ -230,15 +233,36 @@ def validate_catalog(config, sources, roadmap, codebases, rejected) -> list[str]
                     check(track in source_tracks.get(ref, set()), f"{ctx}: {ref} has no {track} claim")
     check(routed == set(tracks), "Each track needs a reading route")
 
-    check(isinstance(codebases, list) and codebases, "Empty codebases")
-    for index, item in enumerate(codebases):
-        ctx = f"codebases[{index}]"
-        strings(item, ["name", "paradigm", "description"], ctx)
-        check(valid_url(item.get("url")), f"{ctx}: invalid URL")
-        unique("codebase", item.get("url"), ctx)
-        stars = item.get("stars_repo")
-        if stars is not None:
-            check(nonempty(stars) and REPO.fullmatch(stars), f"{ctx}: invalid stars_repo")
+    if not isinstance(infrastructure, list) or not infrastructure:
+        return errors + ["Expected a non-empty infrastructure list"]
+    layers = set()
+    for index, item in enumerate(infrastructure):
+        ctx = f"infrastructure[{index}]"
+        if not isinstance(item, dict):
+            errors.append(f"{ctx}: expected a record")
+            continue
+        strings(item, ["name", "focus", "example", "reference"], ctx)
+        check_date(item, "verified_at", ctx)
+        layer = item.get("layer")
+        check(nonempty(layer) and layer in config["infra_layers"], f"{ctx}: invalid layer")
+        if nonempty(layer):
+            layers.add(layer)
+        domain = item.get("domain")
+        check(nonempty(domain) and domain in config["infra_domains"], f"{ctx}: invalid domain")
+        if nonempty(item.get("name")):
+            unique("infrastructure name", item["name"].strip().casefold(), ctx)
+        url = item.get("url")
+        if valid_url(url):
+            unique("infrastructure URL", identity(url).casefold(), ctx)
+        else:
+            errors.append(f"{ctx}: invalid project URL")
+        ref = item.get("reference")
+        if nonempty(ref) and ref.startswith("#source-"):
+            check(ref.removeprefix("#source-") in source_tracks, f"{ctx}: unknown source {ref}")
+        else:
+            check(valid_url(ref), f"{ctx}: invalid reference")
+    for layer in config["infra_layers"]:
+        check(layer in layers, f"Empty infrastructure layer: {layer}")
     return errors
 
 
@@ -303,9 +327,9 @@ def main() -> int:
         config = load_yaml("config.yaml")
         sources = load_yaml("sources.yaml")["sources"]
         roadmap = load_yaml("roadmap.yaml")
-        codebases = load_yaml("codebases.yaml")["codebases"]
+        infrastructure = load_yaml("infrastructure.yaml")["infrastructure"]
         rejected = load_yaml("rejected.yaml")["rejected"]
-        errors = validate_catalog(config, sources, roadmap, codebases, rejected)
+        errors = validate_catalog(config, sources, roadmap, infrastructure, rejected)
         if not errors:
             expected = render_readme()
             if not args.skip_readme_sync and (
@@ -323,9 +347,9 @@ def main() -> int:
     if args.check_links and not errors:
         urls = {
             item[k]
-            for item in sources + codebases + config["related_lists"]
-            for k in ("url", "code", "project", "venue_url")
-            if item.get(k)
+            for item in sources + infrastructure + config["related_lists"]
+            for k in ("url", "code", "project", "venue_url", "reference")
+            if item.get(k) and not item[k].startswith("#")
         }
         for content in docs.values():
             urls.update(re.findall(r"\]\((https://[^)]+)\)", content))
@@ -345,7 +369,7 @@ def main() -> int:
         return 1
     findings = sum(len(s["claims"]) for s in sources)
     print(
-        f"{len(sources)} sources, {findings} findings, {len(codebases)} codebases, "
+        f"{len(sources)} sources, {findings} findings, {len(infrastructure)} infrastructure projects, "
         f"{len(rejected)} rejected, {len(errors)} errors, {len(warnings)} warnings."
     )
     return 0

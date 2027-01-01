@@ -4,6 +4,9 @@ A useful entry answers a question about scaling reinforcement learning and tells
 where to check the answer. Papers, technical reports and engineering posts can all
 qualify. Apply the same test to robotics, control, games, language and tool-using agents.
 
+Sections 1–4 cover research findings. For a software project, use the
+[RL Infrastructure criteria](#rl-infrastructure).
+
 ## 1. Choose the question
 
 - **Policy performance** asks how a change in resources affects learning on a defined
@@ -80,3 +83,36 @@ experiment with artificial delay.
 Record recurring borderline exclusions in [rejected.yaml](../data/rejected.yaml).
 Revisit a decision when a primary source changes, new evidence appears or the charter
 changes. Move the record in a single PR and explain what changed.
+
+## RL Infrastructure
+
+The [infrastructure list](../data/infrastructure.yaml) helps readers choose a system
+to run an RL experiment. Use the following engineering criteria for a project. The
+research score above applies separately to claims about its effect on learning.
+
+1. **Identify a bottleneck.** What limits experience generation, feedback, training
+   throughput or the ability to add another task?
+2. **Describe what carries over.** Name the interface or execution mechanism that
+   another task or team can reuse.
+3. **Show it in use.** Link to an official example, integration, deployment guide or
+   catalog finding that demonstrates the capability. Check the current version.
+   A paper is optional. Star counts do not establish engineering value.
+
+Choose one primary layer per project.
+
+- **Environment & Feedback Infrastructure** includes parallel robot environments,
+  task execution and reusable scoring. For example, mjlab provides environment
+  components on top of MuJoCo Warp. Verifiers brings task definitions and scoring
+  into both training and evaluation.
+- **Rollout & Training Infrastructure** includes vectorized sampling, distributed
+  execution and trainers shared across simulators. RSL-RL qualifies because several
+  simulation frameworks share its GPU training interface.
+
+Keep algorithm implementations such as FastTD3 with their research sources. Exclude
+standalone benchmarks, general physics engines and general compute libraries. A
+benchmark suite can qualify through a reusable RL environment or execution interface.
+
+Use one record with `name`, `url`, `layer`, `domain`, `focus`, `example`, `reference`
+and a quoted `verified_at` date. Use the layer and domain keys from
+[config.yaml](../data/config.yaml). The example label links to an HTTPS reference
+or a quoted `#source-<id>` in the research catalog.

@@ -18,7 +18,7 @@ We look for a measured trade-off, a scaling law or a failure mode in the RL loop
 | [**Policy performance**](#policy-performance)<br>How much better can one policy get with a larger budget? | Hold the task and evaluation fixed. Compare return at a fixed budget or time and GPU-hours to a target score. |
 | [**Capability acquisition**](#capability-acquisition)<br>What does it cost to add the next reliable skill? | Fix a reliability threshold. Count distinct tasks, new robot ports, failed attempts, engineering time and compute separately. |
 
-[Reading guides](#reading-guides) · [Diagnostics](#diagnostics) · [17 codebases](#codebases-and-benchmarks) · [Curation](docs/curation-rubric.md) · [Contribute](#contributing)
+[Reading guides](#reading-guides) · [Diagnostics](#diagnostics) · [RL Infrastructure (10)](#rl-infrastructure) · [Curation](docs/curation-rubric.md) · [Contribute](#contributing)
 
 ## Browse by topic
 
@@ -165,11 +165,13 @@ Open questions and proposed experiments appear in the guides. [See the inclusion
 
 ## RL Infrastructure and Systems
 
+For reusable systems and examples, see [RL Infrastructure](#rl-infrastructure).
+
 | Source and setting | Finding and evidence |
 |:---|:---|
 | <a id="source-rocket"></a>[**RL infrastructure at Microsoft AI**](https://microsoft.ai/pdf/RL-Infrastructure-at-Microsoft-AI.pdf)<br>Technical report · Microsoft AI 2026<br>Tool-using agents, Language<br>`async` `distributed` `compute` `horizon` | **Policy performance** · Systems · Fig. 4 and pp. 6–7<br>Rocket allocates spare learner capacity to shorten queues. One illustrated group waited 12 seconds after completion. Tokens also aged during generation and while waiting for other responses. |
 | <a id="source-tinker-kl0"></a>[**Zero Train-Inference Mismatch on Tinker**](https://thinkingmachines.ai/news/zero-train-inference-mismatch/)<br>Engineering blog · Thinking Machines Lab 2026<br>Language<br>`numerics` `async` `implementation` | **Policy performance** · Systems · Catching bugs with KL0 and Non-zero KL cases<br>On supported models, matching inputs and weights yielded bitwise-identical token log probabilities. This check caught checkpoint precision errors. Asynchronous weight lag can still produce nonzero KL. |
-| <a id="source-fu-2025-areal"></a>[**AReaL: A Large-Scale Asynchronous Reinforcement Learning System for Language Reasoning**](https://arxiv.org/abs/2505.24298)<br>Paper · [NeurIPS 2025](https://proceedings.neurips.cc/paper_files/paper/2025/hash/33c00862bfa29ac72ecf630a41e19352-Abstract-Conference.html) · [Code](https://github.com/inclusionAI/AReaL)<br>Language<br>`async` `distributed` `policy-gradient` `compute` | **Policy performance** · Systems · Figs. 4–5<br>Balancing rollout and learner workloads to bound sample age, together with a modified PPO objective, gave up to 2.77× speedup over synchronous baselines at equal GPU count on math and code tasks. |
+| <a id="source-fu-2025-areal"></a>[**AReaL: A Large-Scale Asynchronous Reinforcement Learning System for Language Reasoning**](https://arxiv.org/abs/2505.24298)<br>Paper · [NeurIPS 2025](https://proceedings.neurips.cc/paper_files/paper/2025/hash/33c00862bfa29ac72ecf630a41e19352-Abstract-Conference.html) · [Code](https://github.com/areal-project/AReaL)<br>Language<br>`async` `distributed` `policy-gradient` `compute` | **Policy performance** · Systems · Figs. 4–5<br>Balancing rollout and learner workloads to bound sample age, together with a modified PPO objective, gave up to 2.77× speedup over synchronous baselines at equal GPU count on math and code tasks. |
 | <a id="source-seo-2025-fasttd3"></a>[**FastTD3: Simple, Fast, and Capable Reinforcement Learning for Humanoid Control**](https://arxiv.org/abs/2505.22642)<br>Paper · arXiv 2025 · [Code](https://github.com/younggyoseo/FastTD3)<br>Robotics<br>`off-policy` `parallelism` `batch-size` `critic` `robotics` `compute` | **Policy performance** · Systems · Figs. 3, 5–6<br>Combining GPU simulation, large batches and a distributional critic let FastTD3 solve several HumanoidBench tasks in under three hours on one A100. |
 | <a id="source-suarez-2024-pufferlib"></a>[**PufferLib: Making Reinforcement Learning Libraries and Environments Play Nice**](https://arxiv.org/abs/2406.12905)<br>Paper · arXiv 2024 · [Code](https://github.com/PufferAI/PufferLib)<br>Games<br>`on-policy` `parallelism` `async` `compute` `implementation` | **Policy performance** · Systems · Tables 1–2<br>PufferLib measures emulation overhead and vectorized steps per second separately. The relative cost of wrapping an environment depends on how fast its own step function runs. |
 | <a id="source-li-2023-parallel-q-learning"></a>[**Parallel Q-Learning: Scaling Off-policy Reinforcement Learning under Massively Parallel Simulation**](https://arxiv.org/abs/2307.12983)<br>Paper · ICML 2023 · [Code](https://github.com/Improbable-AI/pql)<br>Robotics<br>`off-policy` `parallelism` `replay` `compute` `robotics` | **Policy performance** · Systems · Figs. 5–8<br>Separating collection, actor updates and critic updates enabled Q-learning with tens of thousands of GPU environments. The best update balance depended on parallelism. |
@@ -231,27 +233,29 @@ Open questions and proposed experiments appear in the guides. [See the inclusion
 
 [Back to topics](#browse-by-topic)
 
-## Codebases and benchmarks
+## RL Infrastructure
 
-| Project | Focus | Use it for |
-|:---|:---|:---|
-| [**qscaled & model_scaling**](https://github.com/prestonfu/qscaled)<br>![GitHub stars](https://img.shields.io/github/stars/prestonfu/qscaled.svg?style=social) | Value-Based / Scaling Laws | Official scaling-law evaluation library and compute-optimal experiment suite accompanying *Value-Based Deep RL Scales Predictably* and *Compute-Optimal Scaling for Value-Based Deep RL*. |
-| [**SimBa / SimBaV2**](https://github.com/DAVIAN-Robotics/SimbaV2)<br>![GitHub stars](https://img.shields.io/github/stars/DAVIAN-Robotics/SimbaV2.svg?style=social) | Off-Policy & On-Policy Backbones | Official JAX/PyTorch implementations of residual simplicity-bias and hyperspherically normalized architectures for scaling parameter count and UTD ratios in deep RL. |
-| [**BRO (Bigger, Regularized, Optimistic)**](https://github.com/naumix/BiggerRegularizedOptimistic)<br>![GitHub stars](https://img.shields.io/github/stars/naumix/BiggerRegularizedOptimistic.svg?style=social) | High-UTD Off-Policy Continuous Control | Reference implementation for scaling regularized large critics with optimistic exploration across DMControl, Meta-World, and MyoSuite. |
-| [**FastTD3**](https://github.com/younggyoseo/FastTD3)<br>![GitHub stars](https://img.shields.io/github/stars/younggyoseo/FastTD3.svg?style=social) | Massively Parallel Off-Policy | Lightweight, `torch.compile`-accelerated large-batch distributional TD3 baseline for GPU-parallel humanoid and locomotion control (IsaacLab, MuJoCo Playground, HumanoidBench). |
-| [**RSL-RL**](https://github.com/leggedrobotics/rsl_rl)<br>![GitHub stars](https://img.shields.io/github/stars/leggedrobotics/rsl_rl.svg?style=social) | Massively Parallel On-Policy (PPO) | Fast GPU-native on-policy RL library widely used as the standard PPO baseline for massively parallel legged locomotion and humanoid simulation. |
-| [**PufferLib**](https://github.com/PufferAI/PufferLib)<br>![GitHub stars](https://img.shields.io/github/stars/PufferAI/PufferLib.svg?style=social) | High-Throughput Vectorized RL | High-throughput environment vectorization, emulation, and million-FPS on-policy training suite spanning Atari, NetHack, Neural MMO, and custom C/GPU environments. |
-| [**Sample Factory**](https://github.com/alex-petrenko/sample-factory)<br>![GitHub stars](https://img.shields.io/github/stars/alex-petrenko/sample-factory.svg?style=social) | Asynchronous Sampling and Learning | Single-machine high-throughput asynchronous PPO/APPO framework achieving >100K FPS on 3D visual control with V-trace off-policy correction. |
-| [**CleanRL**](https://github.com/vwxyzjn/cleanrl)<br>![GitHub stars](https://img.shields.io/github/stars/vwxyzjn/cleanrl.svg?style=social) | Single-File Reference Baselines | Self-contained, single-file implementations of PPO, DQN, SAC, TD3, and EnvPool/Isaac variants—ideal for controlled implementation-detail and scaling ablations. |
-| [**Isaac Lab**](https://github.com/isaac-sim/IsaacLab)<br>![GitHub stars](https://img.shields.io/github/stars/isaac-sim/IsaacLab.svg?style=social) | GPU-Parallel Benchmark Suite | Modular NVIDIA GPU-accelerated robotics simulation framework for studying massively parallel locomotion, manipulation, and multi-task embodied RL scaling. |
-| [**MuJoCo Playground**](https://github.com/google-deepmind/mujoco_playground)<br>![GitHub stars](https://img.shields.io/github/stars/google-deepmind/mujoco_playground.svg?style=social) | GPU-Parallel Benchmark Suite (JAX/MJX) | Open-source GPU-accelerated MuJoCo/MJX robotics and control benchmark suite supporting fast parallel PPO and off-policy scaling experiments. |
-| [**AReaL**](https://github.com/inclusionAI/AReaL)<br>![GitHub stars](https://img.shields.io/github/stars/inclusionAI/AReaL.svg?style=social) | Asynchronous RL for Language Models | Large-scale asynchronous rollout-learner RL system with staleness-aware decoupled PPO, serving as a systems reference for async policy-gradient scaling. |
-| [**verl**](https://github.com/volcengine/verl)<br>![GitHub stars](https://img.shields.io/github/stars/volcengine/verl.svg?style=social) | Distributed Policy-Gradient Engine (LLM-RL) | Production distributed RL engine (HybridFlow) powering DAPO and large-scale policy-gradient experiments; useful reference for distributed actor-critic/critic-free orchestration. |
-| [**PRIME-RL**](https://github.com/PrimeIntellect-ai/prime-rl)<br>![GitHub stars](https://img.shields.io/github/stars/PrimeIntellect-ai/prime-rl.svg?style=social) | Asynchronous RL | Separate rollout orchestration, inference and training when studying multi-turn agents. |
-| [**Verifiers**](https://github.com/PrimeIntellect-ai/verifiers)<br>![GitHub stars](https://img.shields.io/github/stars/PrimeIntellect-ai/verifiers.svg?style=social) | Environments and Evaluation | Define tasks, tools and rubrics for training and evaluating language agents. |
-| [**Eureka**](https://github.com/eureka-research/Eureka)<br>![GitHub stars](https://img.shields.io/github/stars/eureka-research/Eureka.svg?style=social) | Automated Reward Design | Search over executable reward functions using feedback from simulated policy training. |
-| [**DrEureka**](https://github.com/eureka-research/DrEureka)<br>![GitHub stars](https://img.shields.io/github/stars/eureka-research/DrEureka.svg?style=social) | Sim-to-Real Transfer | Study the cost of selecting domain randomization settings alongside reward design. |
-| [**DreamerV3**](https://github.com/danijar/dreamerv3)<br>![GitHub stars](https://img.shields.io/github/stars/danijar/dreamerv3.svg?style=social) | Model-Based RL | Vary agent capacity and replay ratio while measuring environment interactions to a target return. |
+These projects let teams reuse environments, feedback and training systems across tasks. For measured effects on learning, see [systems research](#rl-infrastructure-and-systems). Algorithm implementations appear alongside their papers.
+
+### Environment & Feedback Infrastructure
+
+| Project | Domain | Scaling focus | Example |
+|:---|:---|:---|:---|
+| [**Isaac Lab**](https://github.com/isaac-sim/IsaacLab) | Robotics | Run many robot environments on a GPU and reuse task configurations across trainers. | [Task configurations](https://isaac-sim.github.io/IsaacLab/main/source/isaaclab/environments.html) |
+| [**MuJoCo Playground**](https://github.com/google-deepmind/mujoco_playground) | Robotics | Train policies in parallel simulation and test them on physical robots. | [SO-101 cube pickup](https://github.com/google-deepmind/mujoco_playground#train-visualize-and-deploy-an-rl-policy) |
+| [**mjlab**](https://github.com/mujocolab/mjlab) | Robotics | Compose observations, rewards and resets for parallel tasks in MuJoCo Warp. | [G1 velocity tracking](https://github.com/mujocolab/mjlab#training-examples) |
+| [**Verifiers**](https://github.com/PrimeIntellect-ai/verifiers) | Language Agents | Reuse task definitions, tools and scoring rules across agent training and evaluation. | [Tasksets and traces](https://docs.primeintellect.ai/verifiers/overview) |
+
+### Rollout & Training Infrastructure
+
+| Project | Domain | Scaling focus | Example |
+|:---|:---|:---|:---|
+| [**verl**](https://github.com/verl-project/verl) | LLM | Place rollout and training workers on shared or separate GPUs. | [HybridFlow](https://arxiv.org/abs/2409.19256v2) |
+| [**AReaL**](https://github.com/areal-project/AReaL) | LLM | Overlap generation and learning while limiting how stale rollouts become. | [Math and code runs](#source-fu-2025-areal) |
+| [**PRIME-RL**](https://github.com/PrimeIntellect-ai/prime-rl) | Language Agents | Scale inference, rollout orchestration and training across nodes. | [Multi-node deployment](https://github.com/PrimeIntellect-ai/prime-rl/blob/main/docs/scaling.md) |
+| [**Sample Factory**](https://github.com/alex-petrenko/sample-factory) | General RL | Switch between synchronous and asynchronous sampling to study policy lag. | [Training modes](https://www.samplefactory.dev/07-advanced-topics/sync-async/) |
+| [**PufferLib**](https://github.com/PufferAI/PufferLib) | General RL | Batch environment steps and measure how much time wrappers add to sampling. | [Vectorization tests](#source-suarez-2024-pufferlib) |
+| [**RSL-RL**](https://github.com/leggedrobotics/rsl_rl) | Robotics | Reuse GPU training loops across Isaac Lab, mjlab and MuJoCo Playground. | [Simulator integrations](https://github.com/leggedrobotics/rsl_rl#learning-environments) |
 
 <details>
 <summary>Tag glossary</summary>
@@ -312,7 +316,7 @@ Open questions and proposed experiments appear in the guides. [See the inclusion
 
 ## Contributing
 
-Start with a [specific finding and a primary source](docs/curation-rubric.md). Edit [the source registry](data/sources.yaml), [reading routes](data/roadmap.yaml) or [codebases](data/codebases.yaml). The [configuration](data/config.yaml) defines sections and tags.
+For a [research finding](docs/curation-rubric.md), edit [the source registry](data/sources.yaml) and relevant [reading routes](data/roadmap.yaml). For [RL infrastructure](docs/curation-rubric.md#rl-infrastructure), add a reusable system and a concrete example to [the infrastructure list](data/infrastructure.yaml). The [configuration](data/config.yaml) defines sections and tags.
 
 From the repository root, use Python 3.11+ and PyYAML.
 

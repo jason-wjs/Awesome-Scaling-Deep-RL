@@ -70,7 +70,7 @@ def render_readme() -> str:
     config = load_yaml("config.yaml")
     sources = load_yaml("sources.yaml")["sources"]
     roadmap = load_yaml("roadmap.yaml")
-    codebases = load_yaml("codebases.yaml")["codebases"]
+    infrastructure = load_yaml("infrastructure.yaml")["infrastructure"]
     by_id = {s["id"]: s for s in sources}
     kinds = Counter(s["kind"] for s in sources)
     counts = Counter(s["section"] for s in sources)
@@ -112,7 +112,7 @@ def render_readme() -> str:
         "",
         (
             "[Reading guides](#reading-guides) · [Diagnostics](#diagnostics) · "
-            f"[{len(codebases)} codebases](#codebases-and-benchmarks) · [Curation](docs/curation-rubric.md) · "
+            f"[RL Infrastructure ({len(infrastructure)})](#rl-infrastructure) · [Curation](docs/curation-rubric.md) · "
             "[Contribute](#contributing)"
         ),
         "",
@@ -184,6 +184,11 @@ def render_readme() -> str:
     ]
     for section in config["sections"]:
         lines += [f"## {section['title']}", ""]
+        if section["id"] == "infrastructure":
+            lines += [
+                "For reusable systems and examples, see [RL Infrastructure](#rl-infrastructure).",
+                "",
+            ]
         groups = section.get("groups", {None: None})
         if len(groups) > 1:
             lines += [" · ".join(f"[{g}](#{anchor(g)})" for g in groups.values()), ""]
@@ -197,12 +202,30 @@ def render_readme() -> str:
             lines.append("")
         lines += ["[Back to topics](#browse-by-topic)", ""]
 
-    lines += ["## Codebases and benchmarks", "", "| Project | Focus | Use it for |", "|:---|:---|:---|"]
-    for cb in codebases:
-        name = f"[**{cell(cb['name'])}**]({cb['url']})"
-        if cb.get("stars_repo"):
-            name += f"<br>![GitHub stars](https://img.shields.io/github/stars/{cb['stars_repo']}.svg?style=social)"
-        lines.append(f"| {name} | {cell(cb['paradigm'])} | {cell(cb['description'])} |")
+    lines += [
+        "## RL Infrastructure",
+        "",
+        (
+            "These projects let teams reuse environments, feedback and training systems across tasks. "
+            "For measured effects on learning, see [systems research](#rl-infrastructure-and-systems). "
+            "Algorithm implementations appear alongside their papers."
+        ),
+    ]
+    for layer, title in config["infra_layers"].items():
+        lines += [
+            "",
+            f"### {title}",
+            "",
+            "| Project | Domain | Scaling focus | Example |",
+            "|:---|:---|:---|:---|",
+        ]
+        for project in infrastructure:
+            if project["layer"] != layer:
+                continue
+            name = f"[**{cell(project['name'])}**]({project['url']})"
+            domain = config["infra_domains"][project["domain"]]
+            example = f"[{cell(project['example'])}]({project['reference']})"
+            lines.append(f"| {name} | {cell(domain)} | {cell(project['focus'])} | {example} |")
     lines += ["", "<details>", "<summary>Tag glossary</summary>", "", "| Tag | Meaning |", "|:---|:---|"]
     for tag, desc in config["tags"].items():
         lines.append(f"| `{tag}` | {cell(desc)} |")
@@ -214,9 +237,10 @@ def render_readme() -> str:
         "## Contributing",
         "",
         (
-            "Start with a [specific finding and a primary source](docs/curation-rubric.md). "
-            "Edit [the source registry](data/sources.yaml), [reading routes](data/roadmap.yaml) "
-            "or [codebases](data/codebases.yaml). The [configuration](data/config.yaml) defines sections and tags."
+            "For a [research finding](docs/curation-rubric.md), edit [the source registry](data/sources.yaml) "
+            "and relevant [reading routes](data/roadmap.yaml). For [RL infrastructure](docs/curation-rubric.md#rl-infrastructure), "
+            "add a reusable system and a concrete example to [the infrastructure list](data/infrastructure.yaml). "
+            "The [configuration](data/config.yaml) defines sections and tags."
         ),
         "",
         "From the repository root, use Python 3.11+ and PyYAML.",

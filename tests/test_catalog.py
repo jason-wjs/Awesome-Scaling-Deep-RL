@@ -22,13 +22,13 @@ class CatalogTest(unittest.TestCase):
             renderer.load_yaml("config.yaml"),
             renderer.load_yaml("sources.yaml")["sources"],
             renderer.load_yaml("roadmap.yaml"),
-            renderer.load_yaml("codebases.yaml")["codebases"],
+            renderer.load_yaml("infrastructure.yaml")["infrastructure"],
             renderer.load_yaml("rejected.yaml")["rejected"],
         )
 
     def setUp(self):
         self.inputs = deepcopy(self.baseline)
-        self.config, self.sources, self.routes, self.codebases, self.rejected = self.inputs
+        self.config, self.sources, self.routes, self.infrastructure, self.rejected = self.inputs
 
     def assert_invalid(self, message):
         errors = validate_catalog(*self.inputs)
@@ -49,6 +49,51 @@ class CatalogTest(unittest.TestCase):
 
         with patch.object(renderer, "load_yaml", side_effect=reversed_sources):
             self.assertEqual(renderer.render_readme(), expected)
+
+    def test_infrastructure_layers_render_once(self):
+        readme = renderer.render_readme()
+        self.assertIn(f"[RL Infrastructure ({len(self.infrastructure)})](#rl-infrastructure)", readme)
+        section = readme.split("## RL Infrastructure\n", 1)[1].split("<details>", 1)[0]
+        for project in self.infrastructure:
+            link = f"[**{project['name']}**]({project['url']})"
+            title = self.config["infra_layers"][project["layer"]]
+            layer = section.split(f"### {title}\n", 1)[1].split("### ", 1)[0]
+            self.assertEqual(section.count(link), 1)
+            self.assertIn(link, layer)
+            self.assertIn(f"]({project['reference']})", layer)
+
+    def test_infrastructure_requires_reuse_context_and_example(self):
+        for key in ("layer", "domain", "focus", "example", "reference", "verified_at"):
+            with self.subTest(key=key):
+                project = deepcopy(self.baseline[3][0])
+                del project[key]
+                self.infrastructure[0] = project
+                self.assert_invalid(key)
+        self.infrastructure[0] = dict(self.baseline[3][0], layer="benchmark", domain="unknown")
+        self.assert_invalid("invalid layer")
+        self.assert_invalid("invalid domain")
+
+    def test_infrastructure_reference(self):
+        project = self.infrastructure[0]
+        project["reference"] = "#source-unknown"
+        self.assert_invalid("unknown source")
+        project["reference"] = "http://example.com"
+        self.assert_invalid("invalid reference")
+        project["reference"] = "#source-" + self.sources[0]["id"]
+        self.assertEqual(validate_catalog(*self.inputs), [])
+
+    def test_duplicate_infrastructure_across_layers(self):
+        project = deepcopy(self.infrastructure[0])
+        project["layer"] = "training" if project["layer"] == "environment" else "environment"
+        project["url"] = project["url"].lower().rstrip("/") + "/#readme"
+        project["name"] = project["name"].upper()
+        self.infrastructure.append(project)
+        self.assert_invalid("duplicate infrastructure name")
+        self.assert_invalid("duplicate infrastructure URL")
+
+    def test_empty_infrastructure_layer(self):
+        self.infrastructure[:] = [p for p in self.infrastructure if p["layer"] == "environment"]
+        self.assert_invalid("Empty infrastructure layer: training")
 
     def test_multiple_findings_and_no_arxiv_id(self):
         source = deepcopy(self.sources[0])

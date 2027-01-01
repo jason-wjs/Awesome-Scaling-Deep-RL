@@ -63,6 +63,16 @@ domains:
   language: Language
   agents: Tool-using agents
 
+infra_layers:
+  environment: Environment & Feedback Infrastructure
+  training: Rollout & Training Infrastructure
+
+infra_domains:
+  robotics: Robotics
+  agents: Language Agents
+  language: LLM
+  general: General RL
+
 whats_new:
   - date: "2027-01-01"
     summary: >-

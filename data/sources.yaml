@@ -896,7 +896,7 @@ sources:
           Balancing rollout and learner workloads to bound sample age, together with a modified PPO
           objective, gave up to 2.77× speedup over synchronous baselines at equal GPU count on math and
           code tasks.
-    code: https://github.com/inclusionAI/AReaL
+    code: https://github.com/areal-project/AReaL
     added_at: "2026-12-30"
     verified_at: "2027-01-01"
 

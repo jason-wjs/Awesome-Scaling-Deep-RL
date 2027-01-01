@@ -21,8 +21,11 @@
   TQL, ScaleRL, DAPO and AReaL. Added direct publication links alongside preprints.
 - Corrected Adaptive Batch Scaling to the published title and the PQN setting on Atari.
   Revised the PPO guide to distinguish rollout batches from optimizer minibatches.
-- Added five codebases and three guides. Expanded offline checks and biweekly review
-  to cover technical reports and engineering posts as well as papers.
+- Replaced the mixed codebase list with [RL Infrastructure](../README.md#rl-infrastructure).
+  Four projects cover environments and feedback. Six cover rollouts and training.
+  Added mjlab, Verifiers and PRIME-RL. Kept implementation links alongside the research.
+- Added three guides. Expanded offline checks and biweekly review to cover technical
+  reports, engineering posts and infrastructure examples.
 
 ## v2.0 — 2026-12-30
 

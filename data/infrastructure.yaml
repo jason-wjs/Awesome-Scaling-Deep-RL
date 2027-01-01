@@ -1,0 +1,92 @@
+# One entry per reusable RL system. Order within a layer is the reading order.
+# References point to a working example, official documentation or a catalog finding.
+infrastructure:
+  - name: Isaac Lab
+    url: https://github.com/isaac-sim/IsaacLab
+    layer: environment
+    domain: robotics
+    focus: Run many robot environments on a GPU and reuse task configurations across trainers.
+    example: Task configurations
+    reference: https://isaac-sim.github.io/IsaacLab/main/source/isaaclab/environments.html
+    verified_at: "2027-01-01"
+
+  - name: MuJoCo Playground
+    url: https://github.com/google-deepmind/mujoco_playground
+    layer: environment
+    domain: robotics
+    focus: Train policies in parallel simulation and test them on physical robots.
+    example: SO-101 cube pickup
+    reference: https://github.com/google-deepmind/mujoco_playground#train-visualize-and-deploy-an-rl-policy
+    verified_at: "2027-01-01"
+
+  - name: mjlab
+    url: https://github.com/mujocolab/mjlab
+    layer: environment
+    domain: robotics
+    focus: Compose observations, rewards and resets for parallel tasks in MuJoCo Warp.
+    example: G1 velocity tracking
+    reference: https://github.com/mujocolab/mjlab#training-examples
+    verified_at: "2027-01-01"
+
+  - name: Verifiers
+    url: https://github.com/PrimeIntellect-ai/verifiers
+    layer: environment
+    domain: agents
+    focus: Reuse task definitions, tools and scoring rules across agent training and evaluation.
+    example: Tasksets and traces
+    reference: https://docs.primeintellect.ai/verifiers/overview
+    verified_at: "2027-01-01"
+
+  - name: verl
+    url: https://github.com/verl-project/verl
+    layer: training
+    domain: language
+    focus: Place rollout and training workers on shared or separate GPUs.
+    example: HybridFlow
+    reference: https://arxiv.org/abs/2409.19256v2
+    verified_at: "2027-01-01"
+
+  - name: AReaL
+    url: https://github.com/areal-project/AReaL
+    layer: training
+    domain: language
+    focus: Overlap generation and learning while limiting how stale rollouts become.
+    example: Math and code runs
+    reference: "#source-fu-2025-areal"
+    verified_at: "2027-01-01"
+
+  - name: PRIME-RL
+    url: https://github.com/PrimeIntellect-ai/prime-rl
+    layer: training
+    domain: agents
+    focus: Scale inference, rollout orchestration and training across nodes.
+    example: Multi-node deployment
+    reference: https://github.com/PrimeIntellect-ai/prime-rl/blob/main/docs/scaling.md
+    verified_at: "2027-01-01"
+
+  - name: Sample Factory
+    url: https://github.com/alex-petrenko/sample-factory
+    layer: training
+    domain: general
+    focus: Switch between synchronous and asynchronous sampling to study policy lag.
+    example: Training modes
+    reference: https://www.samplefactory.dev/07-advanced-topics/sync-async/
+    verified_at: "2027-01-01"
+
+  - name: PufferLib
+    url: https://github.com/PufferAI/PufferLib
+    layer: training
+    domain: general
+    focus: Batch environment steps and measure how much time wrappers add to sampling.
+    example: Vectorization tests
+    reference: "#source-suarez-2024-pufferlib"
+    verified_at: "2027-01-01"
+
+  - name: RSL-RL
+    url: https://github.com/leggedrobotics/rsl_rl
+    layer: training
+    domain: robotics
+    focus: Reuse GPU training loops across Isaac Lab, mjlab and MuJoCo Playground.
+    example: Simulator integrations
+    reference: https://github.com/leggedrobotics/rsl_rl#learning-environments
+    verified_at: "2027-01-01"
