@@ -1,0 +1,1552 @@
+# One record per primary source. A source can support several distinct claims.
+# See docs/curation-rubric.md for field definitions and evidence types.
+sources:
+
+  # Scaling Laws and Resource Allocation
+  - id: fu-2025-compute-optimal-value-rl
+    kind: paper
+    short_name: "Compute-Optimal Value RL"
+    title: "Compute-Optimal Scaling for Value-Based Deep RL"
+    url: https://arxiv.org/abs/2508.14881
+    arxiv_id: "2508.14881"
+    venue: NeurIPS
+    venue_url: https://proceedings.neurips.cc/paper_files/paper/2025/hash/eaf550b6c727bc065244513f2260a30e-Abstract-Conference.html
+    year: 2025
+    section: laws
+    domains: [control]
+    tags: [scaling-law, compute, model-size, utd, critic]
+    claims:
+      - track: performance
+        evidence: controlled
+        locator: "Figs. 3–4"
+        finding: >-
+          Larger batches increased TD error in small value networks. Larger critics tolerated batches
+          that hurt smaller models, changing how to spend a fixed update budget.
+    code: https://github.com/prestonfu/model_scaling
+    project: https://value-scaling.github.io/
+    added_at: "2026-06-18"
+    verified_at: "2027-01-01"
+    notes: "Backfilled official code (prestonfu/model_scaling) and project page (value-scaling.github.io)."
+
+  - id: rybkin-2025-value-scales-predictably
+    kind: paper
+    short_name: "Value-Based RL Scales Predictably"
+    title: "Value-Based Deep RL Scales Predictably"
+    url: https://arxiv.org/abs/2502.04327
+    arxiv_id: "2502.04327"
+    venue: ICML
+    year: 2025
+    section: laws
+    domains: [control, robotics]
+    tags: [scaling-law, data, compute, utd, off-policy]
+    claims:
+      - track: performance
+        evidence: controlled
+        locator: "Figs. 2, 5–6"
+        finding: >-
+          Fitting batch size and learning rate as functions of the update-to-data ratio allowed
+          extrapolation of data and compute trade-offs on control tasks.
+    code: https://github.com/prestonfu/qscaled
+    project: https://value-scaling.github.io/
+    added_at: "2026-06-18"
+    verified_at: "2026-12-30"
+    notes: "Backfilled venue arXiv -> ICML 2025, official code (prestonfu/qscaled), and project page."
+
+  - id: hilton-2023-single-agent-scaling-laws
+    kind: paper
+    short_name: "Single-Agent RL Scaling Laws"
+    title: "Scaling laws for single-agent reinforcement learning"
+    url: https://arxiv.org/abs/2301.13442
+    arxiv_id: "2301.13442"
+    venue: arXiv
+    year: 2023
+    section: laws
+    domains: [games]
+    tags: [scaling-law, model-size, data, compute]
+    claims:
+      - track: performance
+        evidence: controlled
+        locator: "Figs. 2–4"
+        finding: >-
+          On the tested single-agent environments, the compute-optimal parameter count followed a power
+          law in training compute. The fitted relationship varied by environment.
+    added_at: "2026-06-18"
+    verified_at: "2026-12-30"
+
+  - id: neumann-2022-multi-agent-scaling-laws
+    kind: paper
+    short_name: "Multi-Agent RL Scaling Laws"
+    title: "Scaling Laws for a Multi-Agent Reinforcement Learning Model"
+    url: https://arxiv.org/abs/2210.00849
+    arxiv_id: "2210.00849"
+    venue: ICLR
+    venue_url: https://iclr.cc/virtual/2023/poster/11489
+    year: 2023
+    section: laws
+    domains: [games]
+    tags: [scaling-law, model-size, compute, self-play]
+    claims:
+      - track: performance
+        evidence: controlled
+        locator: "Fig. 1 and Table 1"
+        finding: >-
+          The compute-optimal AlphaZero network size followed a power law in training compute on the
+          board games studied.
+    added_at: "2026-06-18"
+    verified_at: "2027-01-01"
+
+  - id: jones-2021-board-games-scaling
+    kind: paper
+    short_name: "Scaling Laws with Board Games"
+    title: "Scaling Scaling Laws with Board Games"
+    url: https://arxiv.org/abs/2104.03113
+    arxiv_id: "2104.03113"
+    venue: arXiv
+    year: 2021
+    section: laws
+    domains: [games]
+    tags: [scaling-law, compute, self-play]
+    claims:
+      - track: performance
+        evidence: controlled
+        locator: "Figs. 6–9"
+        finding: >-
+          On Hex, larger boards shifted the compute required for a given playing strength. Test-time
+          search could offset some training compute.
+    added_at: "2026-06-18"
+    verified_at: "2026-12-30"
+
+  - id: khatri-2025-scalerl
+    kind: paper
+    short_name: "ScaleRL"
+    title: "The Art of Scaling Reinforcement Learning Compute for LLMs"
+    url: https://arxiv.org/abs/2510.13786
+    arxiv_id: "2510.13786"
+    venue: ICLR
+    venue_url: https://proceedings.iclr.cc/paper_files/paper/2026/hash/75ea88aca02640cca54c1231db8cacdd-Abstract-Conference.html
+    year: 2026
+    section: laws
+    domains: [language]
+    tags: [scaling-law, compute, policy-gradient, normalization]
+    claims:
+      - track: performance
+        evidence: controlled
+        locator: "Figs. 1–3, 7"
+        finding: >-
+          Sigmoid fits separated shifts in the estimated performance ceiling from changes in compute
+          efficiency. The authors tested extrapolation on a 100,000 GPU-hour run.
+    project: https://www.devvrit.com/scalerl_curve_fitting
+    added_at: "2026-12-30"
+    verified_at: "2027-01-01"
+
+  - id: dreamerv3
+    kind: paper
+    short_name: "DreamerV3"
+    title: "Mastering Diverse Domains through World Models"
+    url: https://arxiv.org/abs/2301.04104v2
+    arxiv_id: "2301.04104"
+    venue: arXiv
+    year: 2023
+    section: laws
+    domains: [games]
+    tags: [model-based, replay, model-size, compute]
+    claims:
+      - track: performance
+        evidence: controlled
+        locator: "arXiv v2, Fig. 6"
+        finding: >-
+          Across six DreamerV3 sizes (12M–400M parameters) on Crafter and a DMLab task, larger agents
+          needed fewer interactions. Increasing replay also improved data efficiency at the cost of
+          more updates.
+    code: https://github.com/danijar/dreamerv3
+    added_at: "2027-01-01"
+    verified_at: "2027-01-01"
+    notes: "The locator refers to the 2024 revision of the 2023 preprint. The Nature version uses a different title."
+
+
+  # Algorithms and Optimization
+  - id: park-2026-adaptive-batch-scaling
+    kind: paper
+    short_name: "Adaptive Batch Scaling (ABS)"
+    title: "Scalable Reinforcement Learning via Adaptive Batch Scaling"
+    url: https://arxiv.org/abs/2605.21557
+    arxiv_id: "2605.21557"
+    venue: ICML
+    venue_url: https://proceedings.mlr.press/v306/park26w.html
+    year: 2026
+    section: optimization
+    group: gradients
+    domains: [games]
+    tags: [batch-size, plasticity, instability]
+    claims:
+      - track: performance
+        evidence: controlled
+        locator: "Figs. 2–3 and Table 1"
+        finding: >-
+          Adapting rollout length improved scores over default PQN on most Atari-10 games. Fixed
+          batches still scored higher on some tasks, including large batches on Bowling and small
+          batches on Frostbite.
+    code: https://github.com/daisophila/ABS
+    added_at: "2026-12-30"
+    verified_at: "2027-01-01"
+    notes: "ICML 2026 poster 63301. PQN on the Arcade Learning Environment."
+
+  - id: beukman-2026-ppo-1m-envs
+    kind: paper
+    short_name: "Scaling PPO to 1M Envs"
+    title: "Preventing Learning Stagnation in PPO by Scaling to 1 Million Parallel Environments"
+    url: https://arxiv.org/abs/2603.06009
+    arxiv_id: "2603.06009"
+    venue: RLC
+    venue_url: https://rlj.org/papers/beukman2026preventing
+    year: 2026
+    section: optimization
+    group: gradients
+    domains: [games]
+    tags: [on-policy, policy-gradient, parallelism, batch-size, instability]
+    claims:
+      - track: performance
+        evidence: controlled
+        locator: "Figs. 9–11"
+        finding: >-
+          Keeping the minibatch size and learning rate fixed as rollout batches grew worked well in the
+          sweep. On Kinetix, PPO with over a million parallel environments improved through a trillion
+          transitions.
+    added_at: "2026-12-30"
+    verified_at: "2027-01-01"
+    notes: "Verified arXiv:2603.06009, accepted to RLC 2026."
+
+  - id: singla-2024-sapg
+    kind: paper
+    short_name: "SAPG"
+    title: "SAPG: Split and Aggregate Policy Gradients"
+    url: https://arxiv.org/abs/2407.20230
+    arxiv_id: "2407.20230"
+    venue: ICML
+    year: 2024
+    section: optimization
+    group: gradients
+    domains: [robotics]
+    tags: [on-policy, policy-gradient, parallelism, robotics]
+    claims:
+      - track: performance
+        evidence: controlled
+        locator: "Figs. 2–3 and experiments"
+        finding: >-
+          When PPO gains saturated with more environments, training multiple follower policies and
+          combining their samples with importance weights improved several simulated control tasks.
+    code: https://github.com/jayeshs999/sapg
+    project: https://sapg-rl.github.io/
+    added_at: "2026-12-30"
+    verified_at: "2026-12-30"
+    notes: "Verified arXiv:2407.20230, ICML 2024, official repo jayeshs999/sapg."
+
+  - id: andrychowicz-2020-what-matters-on-policy
+    kind: paper
+    short_name: "What Matters in On-Policy RL"
+    title: "What Matters In On-Policy Reinforcement Learning? A Large-Scale Empirical Study"
+    url: https://arxiv.org/abs/2006.05990
+    arxiv_id: "2006.05990"
+    venue: ICLR
+    year: 2021
+    section: optimization
+    group: gradients
+    domains: [control]
+    tags: [on-policy, batch-size, normalization, actor, critic, implementation]
+    claims:
+      - track: performance
+        evidence: controlled
+        locator: "Implementation sweeps, Figs. 15–21"
+        finding: >-
+          Sweeps over five continuous-control tasks found that network sharing, width and other
+          implementation choices affected on-policy learning. Treat the implementation as a comparison
+          variable.
+    added_at: "2026-06-22"
+    verified_at: "2026-12-30"
+    notes: "Updated venue from arXiv 2020 to ICLR 2021 (published version of arXiv:2006.05990)."
+
+  - id: dong-2026-tql
+    kind: paper
+    short_name: "TQL"
+    title: "TQL: Scaling Q-Functions with Transformers by Preventing Attention Collapse"
+    url: https://arxiv.org/abs/2602.01439
+    arxiv_id: "2602.01439"
+    venue: ICML
+    venue_url: https://proceedings.mlr.press/v306/dong26d.html
+    year: 2026
+    section: optimization
+    group: capacity
+    domains: [control, robotics]
+    tags: [transformer, critic, model-size, instability, entropy]
+    claims:
+      - track: performance
+        evidence: controlled
+        locator: "Figs. 3–6"
+        finding: >-
+          In offline RL, larger Transformer critics lost attention entropy. Controlling it improved
+          performance as critic size grew on OGBench.
+    code: https://github.com/pd-perry/TQL
+    added_at: "2026-06-19"
+    verified_at: "2027-01-01"
+    notes: "Backfilled official code repo pd-perry/TQL."
+
+  - id: lee-2025-simbav2
+    kind: paper
+    short_name: "SimBaV2"
+    title: "Hyperspherical Normalization for Scalable Deep Reinforcement Learning"
+    url: https://arxiv.org/abs/2502.15280
+    arxiv_id: "2502.15280"
+    venue: ICML
+    year: 2025
+    section: optimization
+    group: capacity
+    domains: [control, robotics]
+    tags: [model-size, normalization, representation, utd, critic]
+    claims:
+      - track: performance
+        evidence: controlled
+        locator: "Figs. 5–6"
+        finding: >-
+          In continuous control, SimBaV2 combines hyperspherical normalization and distributional
+          targets with reward scaling. Its critic scaled more reliably with width and depth than the
+          baselines tested.
+    code: https://github.com/DAVIAN-Robotics/SimbaV2
+    added_at: "2026-12-30"
+    verified_at: "2026-12-30"
+    notes: "Verified arXiv:2502.15280, ICML 2025, official code repo (project page returned 404 on 2026-12-30)."
+
+  - id: ma-2025-network-sparsity-drl
+    kind: paper
+    short_name: "Network Sparsity for Scaling DRL"
+    title: "Network Sparsity Unlocks the Scaling Potential of Deep Reinforcement Learning"
+    url: https://proceedings.mlr.press/v267/ma25l.html
+    arxiv_id: "2506.17204"
+    venue: ICML
+    year: 2025
+    section: optimization
+    group: capacity
+    domains: [control]
+    tags: [sparsity, model-size, plasticity, representation]
+    claims:
+      - track: performance
+        evidence: controlled
+        locator: "Figs. 4–5, 9"
+        finding: >-
+          Random pruning before training improved the scaling of several large control networks. The
+          authors also measured feature rank and interference between gradients.
+    code: https://github.com/lilucse/SparseNetwork4DRL
+    added_at: "2026-12-30"
+    verified_at: "2026-12-30"
+    notes: "Verified PMLR v267 (ICML 2025) and official repo lilucse/SparseNetwork4DRL."
+
+  - id: wang-2025-1000-layer-crl
+    kind: paper
+    short_name: "1000-Layer CRL"
+    title: "1000 Layer Networks for Self-Supervised RL: Scaling Depth Can Enable New Goal-Reaching Capabilities"
+    url: https://arxiv.org/abs/2503.14858
+    arxiv_id: "2503.14858"
+    venue: NeurIPS
+    year: 2025
+    section: optimization
+    group: capacity
+    domains: [robotics, control]
+    tags: [depth, representation, robotics]
+    claims:
+      - track: performance
+        evidence: controlled
+        locator: "Figs. 1, 3–4"
+        finding: >-
+          In contrastive goal-conditioned RL, increasing depth up to 1,024 layers improved goal
+          reaching on several tasks and enabled new behaviors in simulated humanoids.
+    code: https://github.com/wang-kevin3290/scaling-crl
+    project: https://wang-kevin3290.github.io/scaling-crl/
+    added_at: "2026-06-19"
+    verified_at: "2026-12-30"
+
+  - id: lee-2025-simba
+    kind: paper
+    short_name: "SimBa"
+    title: "SimBa: Simplicity Bias for Scaling Up Parameters in Deep Reinforcement Learning"
+    url: https://arxiv.org/abs/2410.09754
+    arxiv_id: "2410.09754"
+    venue: ICLR
+    year: 2025
+    section: optimization
+    group: capacity
+    domains: [control]
+    tags: [model-size, representation, normalization]
+    claims:
+      - track: performance
+        evidence: controlled
+        locator: "Figs. 2, 4"
+        finding: >-
+          As SAC networks grew wider, residual blocks with normalization improved sample efficiency in
+          settings where a plain MLP degraded.
+    code: https://github.com/SonyResearch/simba
+    project: https://sonyresearch.github.io/simba/
+    added_at: "2026-06-18"
+    verified_at: "2026-12-30"
+
+  - id: obando-ceron-2024-moe-rl
+    kind: paper
+    short_name: "MoE for Deep RL"
+    title: "Mixtures of Experts Unlock Parameter Scaling for Deep RL"
+    url: https://arxiv.org/abs/2402.08609
+    arxiv_id: "2402.08609"
+    venue: ICML
+    year: 2024
+    section: optimization
+    group: capacity
+    domains: [games]
+    tags: [model-size, moe, representation]
+    claims:
+      - track: performance
+        evidence: controlled
+        locator: "Figs. 1, 4, 8"
+        finding: >-
+          Soft mixture-of-experts layers improved value-network scaling in Atari experiments across
+          model sizes and replay ratios.
+    code: https://github.com/google/dopamine/tree/master/dopamine/labs/moes
+    added_at: "2026-06-18"
+    verified_at: "2026-12-30"
+    notes: "Backfilled the official Dopamine subdirectory link."
+
+  - id: schwarzer-2023-bbf
+    kind: paper
+    short_name: "BBF"
+    title: "Bigger, Better, Faster: Human-level Atari with human-level efficiency"
+    url: https://arxiv.org/abs/2305.19452
+    arxiv_id: "2305.19452"
+    venue: ICML
+    year: 2023
+    section: optimization
+    group: capacity
+    domains: [games]
+    tags: [width, critic, replay, plasticity]
+    claims:
+      - track: performance
+        evidence: controlled
+        locator: "Figs. 6–8"
+        finding: >-
+          On Atari 100K, larger value networks benefited from a combination of architectural and
+          training changes. The ablations include replay ratio and parameter resets.
+    code: https://github.com/google-research/google-research/tree/master/bigger_better_faster
+    added_at: "2026-06-18"
+    verified_at: "2026-12-30"
+
+  - id: nauman-2024-bro
+    kind: paper
+    short_name: "BRO"
+    title: "Bigger, Regularized, Optimistic: scaling for compute and sample-efficient continuous control"
+    url: https://arxiv.org/abs/2405.16158
+    arxiv_id: "2405.16158"
+    venue: NeurIPS
+    year: 2024
+    section: optimization
+    group: updates
+    domains: [control, robotics]
+    tags: [critic, model-size, normalization, utd, robotics]
+    claims:
+      - track: performance
+        evidence: controlled
+        locator: "Figs. 6–8"
+        finding: >-
+          BRO combines larger regularized critics with optimistic exploration. Component ablations show
+          that critic regularization matters for the gains in continuous control.
+    code: https://github.com/naumix/BiggerRegularizedOptimistic
+    project: https://sites.google.com/view/bro-agent/
+    added_at: "2026-06-18"
+    verified_at: "2026-12-30"
+
+  - id: farebrother-2024-stop-regressing
+    kind: paper
+    short_name: "Stop Regressing (HL-Gauss)"
+    title: "Stop Regressing: Training Value Functions via Classification for Scalable Deep RL"
+    url: https://arxiv.org/abs/2403.03950
+    arxiv_id: "2403.03950"
+    venue: ICML
+    year: 2024
+    section: optimization
+    group: updates
+    domains: [games, control]
+    tags: [critic, representation, instability, model-size]
+    claims:
+      - track: performance
+        evidence: controlled
+        locator: "Figs. 4–7"
+        finding: >-
+          On the tested online and offline tasks, training value functions with categorical
+          cross-entropy improved scaling with network capacity relative to squared error.
+    added_at: "2026-06-18"
+    verified_at: "2026-12-30"
+    notes: "Backfilled venue arXiv -> ICML 2024 (Oral)."
+
+  - id: doro-2023-replay-ratio-barrier
+    kind: paper
+    short_name: "Breaking the Replay Ratio Barrier"
+    title: "Sample-Efficient Reinforcement Learning by Breaking the Replay Ratio Barrier"
+    url: https://openreview.net/forum?id=OpC-9aBBVJe
+    venue: ICLR
+    year: 2023
+    section: optimization
+    group: updates
+    domains: [games, control]
+    tags: [utd, replay, plasticity]
+    claims:
+      - track: performance
+        evidence: controlled
+        locator: "Atari 100K and DeepMind Control replay sweeps"
+        finding: >-
+          Partial or full parameter resets let agents benefit from more gradient updates per
+          interaction on Atari 100K and DeepMind Control.
+    added_at: "2026-06-18"
+    verified_at: "2026-12-30"
+
+  - id: chen-2021-redq
+    kind: paper
+    short_name: "REDQ"
+    title: "Randomized Ensembled Double Q-Learning: Learning Fast Without a Model"
+    url: https://arxiv.org/abs/2101.05982
+    arxiv_id: "2101.05982"
+    venue: ICLR
+    year: 2021
+    section: optimization
+    group: updates
+    domains: [control]
+    tags: [critic, utd, replay, off-policy]
+    claims:
+      - track: performance
+        evidence: controlled
+        locator: "Figs. 1–3"
+        finding: >-
+          With frequent updates per interaction, taking the target minimum over random subsets of an
+          ensemble helped control Q-value bias in continuous control.
+    code: https://github.com/watchernyu/REDQ
+    added_at: "2026-06-18"
+    verified_at: "2026-12-30"
+
+  - id: lyle-2024-normalization-elr
+    kind: paper
+    short_name: "Normalization & Effective LR"
+    title: "Normalization and effective learning rates in reinforcement learning"
+    url: https://arxiv.org/abs/2407.01800
+    arxiv_id: "2407.01800"
+    venue: NeurIPS
+    year: 2024
+    section: optimization
+    group: stability
+    domains: [games]
+    tags: [normalization, plasticity, instability]
+    claims:
+      - track: performance
+        evidence: controlled
+        locator: "Figs. 3–4, 6"
+        finding: >-
+          Growing weight norms reduced effective learning rates in normalized networks.
+          Normalize-and-Project made learning-rate schedules easier to control under distribution
+          shifts.
+    added_at: "2026-06-18"
+    verified_at: "2026-12-30"
+    notes: "Backfilled venue arXiv -> NeurIPS 2024."
+
+  - id: tang-2024-chain-churn
+    kind: paper
+    short_name: "CHAIN (Value/Policy Churn)"
+    title: "Improving Deep Reinforcement Learning by Reducing the Chain Effect of Value and Policy Churn"
+    url: https://arxiv.org/abs/2409.04792
+    arxiv_id: "2409.04792"
+    venue: NeurIPS
+    year: 2024
+    section: optimization
+    group: stability
+    domains: [games, control]
+    tags: [instability, critic, actor]
+    claims:
+      - track: performance
+        evidence: controlled
+        locator: "Figs. 3–5, 7"
+        finding: >-
+          Regularizing prediction changes outside the current batch reduced value and policy churn and
+          improved the performance of wider PPO networks on several control tasks.
+    code: https://github.com/bluecontra/CHAIN
+    project: https://bluecontra.github.io/CHAIN/
+    added_at: "2026-06-18"
+    verified_at: "2026-12-30"
+
+  - id: sokar-2023-dormant-neuron
+    kind: paper
+    short_name: "Dormant Neurons (ReDo)"
+    title: "The Dormant Neuron Phenomenon in Deep Reinforcement Learning"
+    url: https://arxiv.org/abs/2302.12902
+    arxiv_id: "2302.12902"
+    venue: ICML
+    year: 2023
+    section: optimization
+    group: stability
+    domains: [games]
+    tags: [plasticity, representation]
+    claims:
+      - track: performance
+        evidence: controlled
+        locator: "Figs. 4–7 and ReDo experiments"
+        finding: >-
+          Inactive units accumulated with training and higher replay ratios. Recycling dormant units
+          helped maintain capacity and improved performance in the tested settings.
+    added_at: "2026-06-18"
+    verified_at: "2026-12-30"
+
+  - id: nikishin-2022-primacy-bias
+    kind: paper
+    short_name: "Primacy Bias"
+    title: "The Primacy Bias in Deep Reinforcement Learning"
+    url: https://arxiv.org/abs/2205.07802
+    arxiv_id: "2205.07802"
+    venue: ICML
+    year: 2022
+    section: optimization
+    group: stability
+    domains: [control, games]
+    tags: [plasticity, replay, instability]
+    claims:
+      - track: performance
+        evidence: controlled
+        locator: "Figs. 2, 5–7"
+        finding: >-
+          Early experience could impair learning on later replay data. Periodically resetting part of
+          the network improved results at high replay ratios on some tasks.
+    code: https://github.com/evgenii-nikishin/rl_with_resets
+    added_at: "2026-06-18"
+    verified_at: "2026-12-30"
+
+  - id: kumar-2021-implicit-under-param
+    kind: paper
+    short_name: "Implicit Under-Parameterization"
+    title: "Implicit Under-Parameterization Inhibits Data-Efficient Deep Reinforcement Learning"
+    url: https://arxiv.org/abs/2010.14498
+    arxiv_id: "2010.14498"
+    venue: ICLR
+    year: 2021
+    section: optimization
+    group: stability
+    domains: [games, control]
+    tags: [representation, critic, instability]
+    claims:
+      - track: performance
+        evidence: controlled
+        locator: "Figs. 3–4"
+        finding: >-
+          Repeated bootstrapped value updates reduced the effective rank of learned features in several
+          experiments, even in networks with many parameters.
+    project: https://agarwl.github.io/iup/
+    added_at: "2026-06-18"
+    verified_at: "2026-12-30"
+    notes: "Fixed dead v1 project URL (implicit_under_param -> iup)."
+
+  - id: cui-2025-entropy-mechanism
+    kind: paper
+    short_name: "Entropy Mechanism of RL"
+    title: "The Entropy Mechanism of Reinforcement Learning for Reasoning Language Models"
+    url: https://arxiv.org/abs/2505.22617
+    arxiv_id: "2505.22617"
+    venue: arXiv
+    year: 2025
+    section: optimization
+    group: stability
+    domains: [language]
+    tags: [entropy, policy-gradient, instability]
+    claims:
+      - track: performance
+        evidence: controlled
+        locator: "Figs. 3–6 and covariance ablations"
+        finding: >-
+          Policy entropy tracked validation performance on math and code tasks. Limiting updates on
+          high-covariance tokens reduced early entropy collapse in these runs.
+    added_at: "2026-12-30"
+    verified_at: "2026-12-30"
+
+  - id: liu-2025-dr-grpo
+    kind: paper
+    short_name: "Dr. GRPO"
+    title: "Understanding R1-Zero-Like Training: A Critical Perspective"
+    url: https://arxiv.org/abs/2503.20783
+    arxiv_id: "2503.20783"
+    venue: arXiv
+    year: 2025
+    section: optimization
+    group: gradients
+    domains: [language]
+    tags: [policy-gradient, normalization, implementation]
+    claims:
+      - track: performance
+        evidence: controlled
+        locator: "Fig. 5"
+        finding: >-
+          In group-relative reasoning experiments, response-length normalization favored longer
+          incorrect answers. Removing it improved token efficiency in the reported setup.
+    code: https://github.com/sail-sg/understand-r1-zero
+    added_at: "2026-12-30"
+    verified_at: "2026-12-30"
+
+  - id: maxrl
+    kind: paper
+    short_name: "MaxRL"
+    title: "Maximum Likelihood Reinforcement Learning"
+    url: https://arxiv.org/abs/2602.02710
+    arxiv_id: "2602.02710"
+    venue: ICML
+    venue_url: https://proceedings.mlr.press/v306/tajwar26a.html
+    year: 2026
+    section: optimization
+    group: gradients
+    domains: [language]
+    tags: [policy-gradient, reward, compute, batch-size]
+    claims:
+      - track: performance
+        evidence: analysis
+        locator: "Theorem 2 and Appendix C"
+        finding: >-
+          For binary outcomes, MaxRL defines a different objective for each rollout count. Its
+          objectives approach log success probability as sampling increases. Other estimators need not
+          share this property.
+    code: https://github.com/tajwarfahim/maxrl
+    project: https://zanette-labs.github.io/MaxRL/
+    added_at: "2027-01-01"
+    verified_at: "2027-01-01"
+    notes: "ICML 2026 poster 65332."
+
+  - id: score-centering
+    kind: paper
+    short_name: "Score Centering"
+    title: "Score Centering Stabilizes Off-policy Reinforcement Learning"
+    url: https://arxiv.org/abs/2609.20807
+    arxiv_id: "2609.20807"
+    venue: arXiv
+    year: 2026
+    section: optimization
+    group: stability
+    domains: [language]
+    tags: [policy-gradient, off-policy, numerics, instability]
+    claims:
+      - track: performance
+        evidence: controlled
+        locator: "Figs. 1, 3–4"
+        finding: >-
+          Under heavy sampler quantization, centering the policy score reduced drift. Combining
+          centering with importance sampling also improved stability with delayed sampler updates.
+    code: https://github.com/martin-marek/score-centering
+    added_at: "2027-01-01"
+    verified_at: "2027-01-01"
+
+  - id: sao
+    kind: paper
+    short_name: "SAO"
+    title: "Single-Rollout Asynchronous Optimization for Agentic Reinforcement Learning"
+    url: https://arxiv.org/abs/2607.07508
+    arxiv_id: "2607.07508"
+    venue: arXiv
+    year: 2026
+    section: optimization
+    group: updates
+    domains: [agents, language]
+    tags: [critic, async, policy-gradient, post-training]
+    claims:
+      - track: performance
+        evidence: controlled
+        locator: "Tables 3–4 and Fig. 4"
+        finding: >-
+          Single-rollout training removes the wait for other completions of the same prompt. In the SAO
+          ablations, updating the critic more often improved its value estimates compared with equal
+          update frequency.
+    added_at: "2027-01-01"
+    verified_at: "2027-01-01"
+
+
+  # RL Infrastructure and Systems
+  - id: suarez-2024-pufferlib
+    kind: paper
+    short_name: "PufferLib"
+    title: "PufferLib: Making Reinforcement Learning Libraries and Environments Play Nice"
+    url: https://arxiv.org/abs/2406.12905
+    arxiv_id: "2406.12905"
+    venue: arXiv
+    year: 2024
+    section: infrastructure
+    domains: [games]
+    tags: [on-policy, parallelism, async, compute, implementation]
+    claims:
+      - track: performance
+        evidence: systems
+        locator: "Tables 1–2"
+        finding: >-
+          PufferLib measures emulation overhead and vectorized steps per second separately. The
+          relative cost of wrapping an environment depends on how fast its own step function runs.
+    code: https://github.com/PufferAI/PufferLib
+    added_at: "2026-12-30"
+    verified_at: "2026-12-30"
+    notes: "Verified arXiv:2406.12905 and official repo PufferAI/PufferLib."
+
+  - id: petrenko-2020-sample-factory
+    kind: paper
+    short_name: "Sample Factory"
+    title: "Sample Factory: Egocentric 3D Control from Pixels at 100000 FPS with Asynchronous Reinforcement Learning"
+    url: https://arxiv.org/abs/2006.11751
+    arxiv_id: "2006.11751"
+    venue: ICML
+    year: 2020
+    section: infrastructure
+    domains: [games]
+    tags: [async, parallelism, compute, distributed]
+    claims:
+      - track: performance
+        evidence: systems
+        locator: "Figs. 1–4"
+        finding: >-
+          Asynchronous sampling, batched GPU inference and off-policy correction sustained over 100,000
+          frames per second on a single machine in the reported 3D environments.
+    code: https://github.com/alex-petrenko/sample-factory
+    added_at: "2026-12-30"
+    verified_at: "2026-12-30"
+    notes: "Verified arXiv:2006.11751, ICML 2020, official repo."
+
+  - id: seo-2025-fasttd3
+    kind: paper
+    short_name: "FastTD3"
+    title: "FastTD3: Simple, Fast, and Capable Reinforcement Learning for Humanoid Control"
+    url: https://arxiv.org/abs/2505.22642
+    arxiv_id: "2505.22642"
+    venue: arXiv
+    year: 2025
+    section: infrastructure
+    domains: [robotics]
+    tags: [off-policy, parallelism, batch-size, critic, robotics, compute]
+    claims:
+      - track: performance
+        evidence: systems
+        locator: "Figs. 3, 5–6"
+        finding: >-
+          Combining GPU simulation, large batches and a distributional critic let FastTD3 solve several
+          HumanoidBench tasks in under three hours on one A100.
+    code: https://github.com/younggyoseo/FastTD3
+    added_at: "2026-12-30"
+    verified_at: "2026-12-30"
+    notes: "Verified arXiv:2505.22642 and official repo younggyoseo/FastTD3."
+
+  - id: li-2023-parallel-q-learning
+    kind: paper
+    short_name: "Parallel Q-Learning (PQL)"
+    title: "Parallel Q-Learning: Scaling Off-policy Reinforcement Learning under Massively Parallel Simulation"
+    url: https://arxiv.org/abs/2307.12983
+    arxiv_id: "2307.12983"
+    venue: ICML
+    year: 2023
+    section: infrastructure
+    domains: [robotics]
+    tags: [off-policy, parallelism, replay, compute, robotics]
+    claims:
+      - track: performance
+        evidence: systems
+        locator: "Figs. 5–8"
+        finding: >-
+          Separating collection, actor updates and critic updates enabled Q-learning with tens of
+          thousands of GPU environments. The best update balance depended on parallelism.
+    code: https://github.com/Improbable-AI/pql
+    added_at: "2026-12-30"
+    verified_at: "2026-12-30"
+    notes: "Verified arXiv:2307.12983, ICML 2023, official repo Improbable-AI/pql."
+
+  - id: espeholt-2020-seed-rl
+    kind: paper
+    short_name: "SEED RL"
+    title: "SEED RL: Scalable and Efficient Deep-RL with Accelerated Central Inference"
+    url: https://arxiv.org/abs/1910.06591
+    arxiv_id: "1910.06591"
+    venue: ICLR
+    year: 2020
+    section: infrastructure
+    domains: [games]
+    tags: [distributed, compute, data, async]
+    claims:
+      - track: performance
+        evidence: systems
+        locator: "Fig. 4 and Tables 4–5"
+        finding: >-
+          Centralized accelerator inference reduced the reported cost per billion frames on DeepMind
+          Lab and Google Research Football compared with the distributed inference baseline.
+    code: https://github.com/google-research/seed_rl
+    added_at: "2026-06-18"
+    verified_at: "2026-12-30"
+
+  - id: fu-2025-areal
+    kind: paper
+    short_name: "AReaL"
+    title: "AReaL: A Large-Scale Asynchronous Reinforcement Learning System for Language Reasoning"
+    url: https://arxiv.org/abs/2505.24298
+    arxiv_id: "2505.24298"
+    venue: NeurIPS
+    venue_url: https://proceedings.neurips.cc/paper_files/paper/2025/hash/33c00862bfa29ac72ecf630a41e19352-Abstract-Conference.html
+    year: 2025
+    section: infrastructure
+    domains: [language]
+    tags: [async, distributed, policy-gradient, compute]
+    claims:
+      - track: performance
+        evidence: systems
+        locator: "Figs. 4–5"
+        finding: >-
+          Balancing rollout and learner workloads to bound sample age, together with a modified PPO
+          objective, gave up to 2.77× speedup over synchronous baselines at equal GPU count on math and
+          code tasks.
+    code: https://github.com/inclusionAI/AReaL
+    added_at: "2026-12-30"
+    verified_at: "2027-01-01"
+
+  - id: rocket
+    kind: report
+    short_name: "Rocket"
+    title: "RL infrastructure at Microsoft AI"
+    url: https://microsoft.ai/pdf/RL-Infrastructure-at-Microsoft-AI.pdf
+    venue: Microsoft AI
+    year: 2026
+    section: infrastructure
+    domains: [agents, language]
+    tags: [async, distributed, compute, horizon]
+    claims:
+      - track: performance
+        evidence: systems
+        locator: "Fig. 4 and pp. 6–7"
+        finding: >-
+          Rocket allocates spare learner capacity to shorten queues. One illustrated group waited 12
+          seconds after completion. Tokens also aged during generation and while waiting for other
+          responses.
+    added_at: "2027-01-01"
+    verified_at: "2027-01-01"
+
+  - id: tinker-kl0
+    kind: blog
+    short_name: "Tinker KL0"
+    title: "Zero Train-Inference Mismatch on Tinker"
+    url: https://thinkingmachines.ai/news/zero-train-inference-mismatch/
+    venue: Thinking Machines Lab
+    year: 2026
+    section: infrastructure
+    domains: [language]
+    tags: [numerics, async, implementation]
+    claims:
+      - track: performance
+        evidence: systems
+        locator: "Catching bugs with KL0 and Non-zero KL cases"
+        finding: >-
+          On supported models, matching inputs and weights yielded bitwise-identical token log
+          probabilities. This check caught checkpoint precision errors. Asynchronous weight lag can
+          still produce nonzero KL.
+    added_at: "2027-01-01"
+    verified_at: "2027-01-01"
+
+  - id: openai-five
+    kind: report
+    short_name: "OpenAI Five"
+    title: "Dota 2 with Large Scale Deep Reinforcement Learning"
+    url: https://arxiv.org/abs/1912.06680
+    arxiv_id: "1912.06680"
+    venue: OpenAI
+    year: 2019
+    section: infrastructure
+    domains: [games]
+    tags: [async, self-play, distributed, on-policy]
+    claims:
+      - track: performance
+        evidence: controlled
+        locator: "Fig. 5b and Appendix M.2"
+        finding: >-
+          Artificially delaying Dota 2 rollouts by about eight parameter versions slowed early training
+          in a smaller run. The measured sensitivity depends on how much the policy changes per
+          version.
+    added_at: "2027-01-01"
+    verified_at: "2027-01-01"
+
+
+  # Environments and Experience Generation
+
+  - id: autoenvscaling
+    kind: paper
+    short_name: AutoEnvScaling
+    title: "AutoEnvScaling: Automating the Data Flywheel with Terminal Agents"
+    url: https://arxiv.org/abs/2610.14163
+    arxiv_id: "2610.14163"
+    venue: arXiv
+    year: 2026
+    section: experience
+    domains: [agents, language]
+    tags: [data, grading, curriculum, compute]
+    claims:
+      - track: acquisition
+        evidence: controlled
+        locator: "Tables 2–3"
+        finding: >-
+          Letting agents build and test RL environments reduced the cost per valid environment
+          relative to prompt-only generation for six of eight proposer models. The two remaining
+          models produced more valid environments at higher unit cost.
+    code: https://github.com/MSR-Orchard/AutoEnvScaling
+    project: https://auto-env-scaling.github.io/
+    added_at: "2027-01-01"
+    verified_at: "2027-01-01"
+  - id: bharthulwar-2025-staggered-resets
+    kind: paper
+    short_name: "Staggered Environment Resets"
+    title: "Staggered Environment Resets Improve Massively Parallel On-Policy Reinforcement Learning"
+    url: https://arxiv.org/abs/2511.21011
+    arxiv_id: "2511.21011"
+    venue: NeurIPS
+    year: 2025
+    section: experience
+    domains: [robotics]
+    tags: [on-policy, parallelism, batch-size, robotics, instability]
+    claims:
+      - track: performance
+        evidence: controlled
+        locator: "Figs. 3–5"
+        finding: >-
+          Staggering episode resets reduced oscillations in the states seen by successive PPO updates
+          and improved sample efficiency on the tested robotics tasks.
+    code: https://github.com/siddharthbharthulwar/staggered-resets
+    added_at: "2026-12-30"
+    verified_at: "2026-12-30"
+    notes: "Verified arXiv:2511.21011, NeurIPS 2025, official repo."
+
+  - id: rudin-2021-walk-in-minutes
+    kind: paper
+    short_name: "Walk in Minutes (RSL-RL)"
+    title: "Learning to Walk in Minutes Using Massively Parallel Deep Reinforcement Learning"
+    url: https://arxiv.org/abs/2109.11978
+    arxiv_id: "2109.11978"
+    venue: CoRL
+    year: 2021
+    section: experience
+    domains: [robotics]
+    tags: [on-policy, parallelism, batch-size, robotics, implementation]
+    claims:
+      - track: performance
+        evidence: controlled
+        locator: "Figs. 4, 7–8"
+        finding: >-
+          With thousands of simulated robots on one GPU, PPO learned flat-ground locomotion in under
+          four minutes. The authors also evaluated a policy on a physical ANYmal.
+    code: https://github.com/leggedrobotics/rsl_rl
+    added_at: "2026-12-30"
+    verified_at: "2026-12-30"
+    notes: "Verified arXiv:2109.11978, CoRL 2021, RSL-RL library."
+
+  - id: fedus-2020-revisiting-replay
+    kind: paper
+    short_name: "Revisiting Experience Replay"
+    title: "Revisiting Fundamentals of Experience Replay"
+    url: https://arxiv.org/abs/2007.06700
+    arxiv_id: "2007.06700"
+    venue: ICML
+    year: 2020
+    section: experience
+    domains: [games]
+    tags: [replay, utd, data, off-policy]
+    claims:
+      - track: performance
+        evidence: controlled
+        locator: "Figs. 1–4 and replay-ratio experiments"
+        finding: >-
+          Larger replay buffers helped some Atari agents more than others. The benefit depended on the
+          learning algorithm and the use of multi-step returns.
+    code: https://github.com/google-research/google-research/tree/master/experience_replay
+    added_at: "2026-06-18"
+    verified_at: "2026-12-30"
+
+  - id: agarwal-2020-optimistic-offline-rl
+    kind: paper
+    short_name: "Optimistic Offline RL"
+    title: "An Optimistic Perspective on Offline Reinforcement Learning"
+    url: https://arxiv.org/abs/1907.04543
+    arxiv_id: "1907.04543"
+    venue: ICML
+    year: 2020
+    section: experience
+    domains: [games]
+    tags: [offline-rl, data, replay]
+    claims:
+      - track: performance
+        evidence: controlled
+        locator: "DQN Replay dataset ablations"
+        finding: >-
+          With sufficiently diverse logged Atari experience, offline Q-learning with random ensemble
+          mixtures outperformed the policy that generated the data.
+    code: https://github.com/google-research/batch_rl
+    project: https://offline-rl.github.io/
+    added_at: "2026-06-18"
+    verified_at: "2026-12-30"
+
+  - id: xland
+    kind: report
+    short_name: "XLand"
+    title: "Open-Ended Learning Leads to Generally Capable Agents"
+    url: https://arxiv.org/abs/2107.12808
+    arxiv_id: "2107.12808"
+    venue: DeepMind
+    year: 2021
+    section: experience
+    domains: [games]
+    tags: [curriculum, transfer, multi-task, post-training]
+    claims:
+      - track: acquisition
+        evidence: controlled
+        locator: "§6.5, Fig. 27"
+        finding: >-
+          After open-ended training, a further 100M steps improved reward on hand-authored levels. Most
+          scratch runs earned no reward in those same 100M steps. The adaptation budget excludes
+          pretraining.
+    project: https://deepmind.google/blog/generally-capable-agents-emerge-from-open-ended-play/
+    added_at: "2027-01-01"
+    verified_at: "2027-01-01"
+
+  - id: success-guided-sampling
+    kind: paper
+    short_name: "Success Guided Sampling"
+    title: "A Balanced Data Diet: Addressing the Exploration Bottleneck in Mega-Scale RL for Robot Control"
+    url: https://arxiv.org/abs/2610.12465
+    arxiv_id: "2610.12465"
+    venue: arXiv
+    year: 2026
+    section: experience
+    domains: [robotics]
+    tags: [parallelism, curriculum, robotics]
+    claims:
+      - track: performance
+        evidence: controlled
+        locator: "Fig. 5"
+        finding: >-
+          Across locomotion and assembly experiments with up to about a million environments,
+          prioritizing starting conditions of intermediate difficulty improved success relative to
+          uniform sampling on difficult tasks.
+    added_at: "2027-01-01"
+    verified_at: "2027-01-01"
+
+  - id: alpha-nist
+    kind: paper
+    short_name: "AlphaNIST"
+    title: "AlphaNIST: Emergent Assembly Skills from Binary Task Rewards"
+    url: https://arxiv.org/abs/2610.13354
+    arxiv_id: "2610.13354"
+    venue: arXiv
+    year: 2026
+    section: experience
+    domains: [robotics]
+    tags: [multi-task, curriculum, parallelism, robotics, reward]
+    claims:
+      - track: acquisition
+        evidence: controlled
+        locator: "§V-A, Fig. 5"
+        finding: >-
+          One policy trained jointly on 20 simulated assemblies learned difficult pairs that separate
+          policies rarely solved. The experiment matched interactions per run. Training the
+          specialists required 20 separate runs.
+    project: https://alpha-nist.github.io/
+    added_at: "2027-01-01"
+    verified_at: "2027-01-01"
+
+
+  # Rewards, Feedback and Credit Assignment
+  - id: park-2025-horizon-reduction
+    kind: paper
+    short_name: "Horizon Reduction"
+    title: "Horizon Reduction Makes RL Scalable"
+    url: https://arxiv.org/abs/2506.04168
+    arxiv_id: "2506.04168"
+    venue: NeurIPS
+    year: 2025
+    section: feedback
+    domains: [control, robotics]
+    tags: [offline-rl, data, horizon, hierarchy]
+    claims:
+      - track: performance
+        evidence: controlled
+        locator: "Figs. 3–5 and horizon ablations"
+        finding: >-
+          On long-horizon offline goal-reaching tasks, larger networks alone did not solve the hardest
+          problems. Shortening the value and policy horizons improved scaling with data.
+    code: https://github.com/seohongpark/horizon-reduction
+    added_at: "2026-06-29"
+    verified_at: "2026-12-30"
+
+  - id: yu-2025-dapo
+    kind: paper
+    short_name: "DAPO"
+    title: "DAPO: An Open-Source LLM Reinforcement Learning System at Scale"
+    url: https://arxiv.org/abs/2503.14476
+    arxiv_id: "2503.14476"
+    venue: NeurIPS
+    venue_url: https://proceedings.neurips.cc/paper_files/paper/2025/hash/a4277440d50f1f15d2cb4c14f7e0c0d2-Abstract-Conference.html
+    year: 2025
+    section: feedback
+    domains: [language]
+    tags: [policy-gradient, entropy, batch-size, implementation]
+    claims:
+      - track: performance
+        evidence: controlled
+        locator: "Figs. 5–6 and Table 1"
+        finding: >-
+          DAPO resampled prompts when all responses received the same outcome. The authors separately
+          studied asymmetric clipping and token-level loss aggregation.
+    code: https://github.com/BytedTsinghua-SIA/DAPO
+    project: https://dapo-sia.github.io/
+    added_at: "2026-12-30"
+    verified_at: "2027-01-01"
+
+  - id: eureka
+    kind: paper
+    short_name: "Eureka"
+    title: "Eureka: Human-Level Reward Design via Coding Large Language Models"
+    url: https://arxiv.org/abs/2310.12931
+    arxiv_id: "2310.12931"
+    venue: ICLR
+    year: 2024
+    section: feedback
+    domains: [robotics, control]
+    tags: [reward, multi-task, robotics]
+    claims:
+      - track: acquisition
+        evidence: controlled
+        locator: "Main benchmark and Fig. 14"
+        finding: >-
+          Searching over executable rewards beat expert rewards on 83% of 29 simulated tasks. Removing
+          feedback from earlier training runs hurt reward search. The comparison measures task
+          performance, leaving engineer time open.
+    code: https://github.com/eureka-research/Eureka
+    added_at: "2027-01-01"
+    verified_at: "2027-01-01"
+
+  - id: gdpo
+    kind: paper
+    short_name: "GDPO"
+    title: "GDPO: Group reward-Decoupled Normalization Policy Optimization for Multi-reward RL Optimization"
+    url: https://arxiv.org/abs/2601.05242
+    arxiv_id: "2601.05242"
+    venue: ICML
+    venue_url: https://proceedings.mlr.press/v306/liu26aa.html
+    year: 2026
+    section: feedback
+    domains: [agents, language]
+    tags: [reward, normalization, policy-gradient]
+    claims:
+      - track: performance
+        evidence: controlled
+        locator: "Fig. 4 and Tables 1–3"
+        finding: >-
+          Normalizing each reward before aggregation distinguished outcomes that a normalized total
+          merged. The authors measured gains over GRPO on tool calling and reasoning tasks.
+    code: https://github.com/NVlabs/GDPO
+    added_at: "2027-01-01"
+    verified_at: "2027-01-01"
+    notes: "ICML 2026 poster 63333."
+
+
+  # RL Post-Training and Generalization
+
+  - id: hil-serl
+    kind: paper
+    short_name: HIL-SERL
+    title: "Precise and Dexterous Robotic Manipulation via Human-in-the-Loop Reinforcement Learning"
+    url: https://arxiv.org/abs/2410.21845v3
+    arxiv_id: "2410.21845"
+    venue: Science Robotics
+    year: 2025
+    section: post-training
+    domains: [robotics]
+    tags: [robotics, skill-cost, off-policy]
+    claims:
+      - track: acquisition
+        evidence: controlled
+        locator: "arXiv v3, Table 1 and Fig. 5"
+        finding: >-
+          During 1–2.5 hours of real-robot training, human intervention rates fell toward zero
+          on the illustrated manipulation tasks. Training time includes scripted motions and
+          stops but does not measure total engineer-hours.
+    code: https://github.com/rail-berkeley/hil-serl
+    project: https://hil-serl.github.io/
+    added_at: "2027-01-01"
+    verified_at: "2027-01-01"
+
+  - id: robofume
+    kind: paper
+    short_name: RoboFuME
+    title: "Robot Fine-Tuning Made Easy: Pre-Training Rewards and Policies for Autonomous Real-World Reinforcement Learning"
+    url: https://arxiv.org/abs/2310.15145
+    arxiv_id: "2310.15145"
+    venue: ICRA
+    year: 2024
+    section: post-training
+    domains: [robotics]
+    tags: [post-training, transfer, offline-rl, reward]
+    claims:
+      - track: acquisition
+        evidence: controlled
+        locator: "Table I"
+        finding: >-
+          Across five manipulation tasks, 30,000 online steps per task (2–4 hours) improved
+          the offline policy. Pot-lid success rose from 40% to 95%, while pot pick-and-place
+          rose from 35% to 55% at the same step budget.
+    project: https://robofume.github.io/
+    added_at: "2027-01-01"
+    verified_at: "2027-01-01"
+  - id: springenberg-2024-offline-ac-scales
+    kind: paper
+    short_name: "Offline Actor-Critic Scales"
+    title: "Offline Actor-Critic Reinforcement Learning Scales to Large Models"
+    url: https://arxiv.org/abs/2402.05546
+    arxiv_id: "2402.05546"
+    venue: ICML
+    year: 2024
+    section: post-training
+    domains: [control, robotics]
+    tags: [model-size, transformer, actor, critic, offline-rl, robotics]
+    claims:
+      - track: acquisition
+        evidence: controlled
+        locator: "Fig. 3 and multi-task evaluation"
+        finding: >-
+          Offline actor-critic training with attention scaled to large policies trained jointly across
+          control tasks, including tasks with suboptimal demonstrations.
+    added_at: "2026-06-18"
+    verified_at: "2026-12-30"
+    notes: "Backfilled venue arXiv -> ICML 2024."
+
+  - id: chebotar-2023-q-transformer
+    kind: paper
+    short_name: "Q-Transformer"
+    title: "Q-Transformer: Scalable Offline Reinforcement Learning via Autoregressive Q-Functions"
+    url: https://arxiv.org/abs/2309.10150
+    arxiv_id: "2309.10150"
+    venue: CoRL
+    year: 2023
+    section: post-training
+    domains: [robotics]
+    tags: [offline-rl, transformer, critic, robotics, data, multi-task]
+    claims:
+      - track: acquisition
+        evidence: controlled
+        locator: "Figs. 4, 6"
+        finding: >-
+          An autoregressive Q-function learned from logged robot trajectories outperformed the
+          evaluated imitation and offline RL baselines on a suite of real manipulation tasks.
+    project: https://qtransformer.github.io/
+    added_at: "2026-06-18"
+    verified_at: "2026-12-30"
+
+  - id: kumar-2023-offline-q-scales
+    kind: paper
+    short_name: "Multi-Task Offline Q Scales"
+    title: "Offline Q-Learning on Diverse Multi-Task Data Both Scales And Generalizes"
+    url: https://arxiv.org/abs/2211.15144
+    arxiv_id: "2211.15144"
+    venue: ICLR
+    year: 2023
+    section: post-training
+    domains: [games]
+    tags: [offline-rl, data, model-size, critic, multi-task]
+    claims:
+      - track: acquisition
+        evidence: controlled
+        locator: "Figs. 6–8"
+        finding: >-
+          Pretraining offline Q-functions across Atari games improved adaptation to unseen games with
+          limited data and to new variants of training games.
+    project: https://sites.google.com/view/offline-rl-atari/
+    added_at: "2026-06-18"
+    verified_at: "2026-12-30"
+
+  - id: dr-eureka
+    kind: paper
+    short_name: "DrEureka"
+    title: "DrEureka: Language Model Guided Sim-To-Real Transfer"
+    url: https://arxiv.org/abs/2406.01967
+    arxiv_id: "2406.01967"
+    venue: RSS
+    year: 2024
+    section: post-training
+    domains: [robotics]
+    tags: [sim-to-real, transfer, reward, robotics]
+    claims:
+      - track: acquisition
+        evidence: controlled
+        locator: "Tables I–II and Fig. 5"
+        finding: >-
+          Searching over simulation randomization and rewards produced competitive hardware policies
+          for walking and cube rotation. On the walking setup, a policy using the simulation-only
+          reward search failed on hardware.
+    code: https://github.com/eureka-research/DrEureka
+    project: https://eureka-research.github.io/dr-eureka/
+    added_at: "2027-01-01"
+    verified_at: "2027-01-01"
+
+  - id: recap
+    kind: report
+    short_name: "RECAP"
+    title: "π*0.6: a VLA That Learns From Experience"
+    url: https://arxiv.org/abs/2511.14759
+    arxiv_id: "2511.14759"
+    venue: Physical Intelligence
+    year: 2025
+    section: post-training
+    domains: [robotics]
+    tags: [post-training, offline-rl, multi-task, robotics]
+    claims:
+      - track: performance
+        evidence: controlled
+        locator: "Figs. 7–8"
+        finding: >-
+          Adding on-robot experience to the offline RL and supervised fine-tuning baseline more than
+          doubled successful completions per hour for diverse laundry folding and espresso preparation.
+          This measures execution throughput.
+    added_at: "2027-01-01"
+    verified_at: "2027-01-01"
+
+  - id: automate
+    kind: paper
+    short_name: "AutoMate"
+    title: "AutoMate: Specialist and Generalist Assembly Policies over Diverse Geometries"
+    url: https://arxiv.org/abs/2407.08028
+    arxiv_id: "2407.08028"
+    venue: RSS
+    year: 2024
+    section: post-training
+    domains: [robotics]
+    tags: [multi-task, post-training, transfer, robotics]
+    claims:
+      - track: acquisition
+        evidence: controlled
+        locator: "Supplement M, Fig. S22"
+        finding: >-
+          Simulation success averaged about 80% when combining 10 or 20 specialists, then about 30%
+          with 40. Each generalist was evaluated on its own assembly set, so task composition also
+          changed.
+    code: https://github.com/isaac-sim/IsaacGymEnvs/blob/automate/docs/automate.md
+    project: https://bingjietang718.github.io/automate/
+    added_at: "2027-01-01"
+    verified_at: "2027-01-01"
+
+
+  # Large-Scale RL Case Studies
+  - id: flexion-fuse
+    kind: blog
+    short_name: "Flexion FUSE"
+    title: "FUSE: A New Post-Training Paradigm for Robot Learning"
+    url: https://flexion.ai/news/fuse-a-new-post-training-paradigm-for-robot-learning
+    venue: Flexion
+    year: 2026
+    section: cases
+    domains: [robotics]
+    tags: [post-training, skill-cost, sim-to-real, transfer, parallelism, robotics]
+    claims:
+      - track: performance
+        evidence: field
+        locator: "Fig. 3"
+        finding: >-
+          Flexion reports average training success around 26%, 72% and over 95% after 1, 10 and 50
+          GPU-hours across selected skills. The report evaluates hardware separately.
+      - track: performance
+        evidence: field
+        locator: "Figs. 4–5"
+        finding: >-
+          After one simulation calibration cycle, hardware tube insertion improved from 85% to 96%. The
+          broader hardware test covered eight selected skills with 100 trials each.
+      - track: acquisition
+        evidence: field
+        locator: "Figs. 6–7"
+        finding: >-
+          Of 91 reported unlocks, 51 were new skills and 40 were ports. The share meeting the target
+          within three engineering interventions rose from 6% to 38% across Q1 and Q4 starts. Task mix
+          may differ.
+      - track: acquisition
+        evidence: field
+        locator: "Fig. 8"
+        finding: >-
+          The median completed port to another robot took under 10% of the original development time.
+          This compares elapsed time among completed ports and leaves total cost per attempted skill
+          open.
+    added_at: "2027-01-01"
+    verified_at: "2027-01-01"
+
+  - id: mimo-v26
+    kind: report
+    short_name: "MiMo-V2.6"
+    title: "MiMo-V2.6: Scaling Reinforcement Learning Towards Self-Improvement"
+    url: https://arxiv.org/abs/2610.11959
+    arxiv_id: "2610.11959"
+    venue: Xiaomi
+    year: 2026
+    section: cases
+    domains: [agents, language]
+    tags: [grading, reward, compute, post-training]
+    claims:
+      - track: performance
+        evidence: systems
+        locator: "Fig. 3 and §4.1"
+        finding: >-
+          Grading accounted for 12.7% of MiMo-V2.6-Pro RL compute. Rollouts and training accounted for
+          43.8% and 43.5%. This is one allocation, with no claim of optimality.
+      - track: acquisition
+        evidence: field
+        locator: "§4.3.1, Fig. 7 and Eq. 2"
+        finding: >-
+          For selected coding tasks with high pass rates, the team built rubrics from offline attempts
+          and reused them to score each new solution and its development process. The report leaves
+          the cost of building each rubric open.
+      - track: performance
+        evidence: controlled
+        locator: "§4.3.2 and Fig. 8"
+        finding: >-
+          In a separate code-only Flash experiment, online grading of mixed-outcome groups sustained
+          pass-rate gains through step 52. Without it, trajectories grew longer and hit the token
+          limit more often.
+    added_at: "2027-01-01"
+    verified_at: "2027-01-01"
+
+  - id: intellect-4
+    kind: report
+    short_name: "INTELLECT-4"
+    title: "INTELLECT-4"
+    url: https://www.primeintellect.ai/papers/intellect-4.pdf
+    venue: Prime Intellect
+    year: 2026
+    section: cases
+    domains: [agents, language]
+    tags: [numerics, async, policy-gradient, instability]
+    claims:
+      - track: performance
+        evidence: systems
+        locator: "§3.4.1 and Appendix M"
+        finding: >-
+          The team reports that trainer–sampler KL diverged over long runs with IcePop alone. Exact
+          score centering with sampling-support replay prevented that divergence in their setup.
+    code: https://github.com/PrimeIntellect-ai/prime-rl
+    added_at: "2027-01-01"
+    verified_at: "2027-01-01"
+
+  - id: deepseek-r1-zero
+    kind: report
+    short_name: "R1-Zero"
+    title: "DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning"
+    url: https://arxiv.org/abs/2501.12948v2
+    arxiv_id: "2501.12948"
+    venue: DeepSeek
+    year: 2025
+    section: cases
+    domains: [language]
+    tags: [post-training, compute, horizon]
+    claims:
+      - track: performance
+        evidence: field
+        locator: "arXiv v2, pp. 3–4, Fig. 1"
+        finding: >-
+          At step 8,200, the R1-Zero rollout limit doubled from 32,768 to 65,536 tokens. Response
+          length and accuracy jumped together. Training steps alone therefore obscure a change in the
+          sampling budget.
+    project: https://github.com/deepseek-ai/DeepSeek-R1
+    added_at: "2027-01-01"
+    verified_at: "2027-01-01"
+    notes: "Only the R1-Zero training trace in the revised report is in scope."

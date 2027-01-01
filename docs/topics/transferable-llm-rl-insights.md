@@ -1,64 +1,53 @@
-# Transferable Scaling Principles from LLM-RL to General Deep RL
+# Which results from language RL might transfer to control?
 
-While most LLM-RL / RLVR papers focus on domain-specific reasoning benchmarks, several large-scale
-empirical studies (running tens to hundreds of thousands of GPU-hours) have surfaced **general
-policy-gradient and systems scaling mechanics** that transfer back to continuous-control, robotics,
-and classic deep RL.
+The catalog groups sources by the question they answer. A result can be useful in its
+original domain even when a transfer experiment has yet to be run. These comparisons
+separate the evidence from proposed tests.
 
-This guide separates **what transfers cleanly** from **what remains language-specific**.
+## Compute allocation
 
----
+[ScaleRL, Figs. 1–3](https://arxiv.org/abs/2510.13786) fits sigmoid curves to validation
+pass rates. This separates an estimated ceiling from the compute required to approach it.
+[Value-based RL, Figs. 2 and 6](https://arxiv.org/abs/2502.04327) instead estimates the
+trade-off between data and compute at a target score.
 
-## 1. Mechanisms That Generalize to Deep RL
+**Test in robotics.** Fit both approaches at several small budgets. Withhold the largest
+budget for evaluation and report prediction error. Keep task difficulty and the number
+of evaluation trials fixed. A bounded success rate and an unbounded return need different
+assumptions about saturation.
 
-### A. Sigmoidal RL Compute Scaling & Separating Ceiling from Efficiency
-- **Source:** [ScaleRL (2025)](https://arxiv.org/abs/2510.13786)
-- **General Insight:** Bounded-metric RL performance against compute is often better modeled by a
-  **sigmoidal scaling curve** separating asymptotic ceiling ($A$) from compute efficiency ($B$) than
-  by an unbounded power law. Many engineering tweaks (loss aggregation, advantage normalization,
-  curriculum) mainly shift compute efficiency $B$, whereas fundamental objective/clipping choices
-  alter the achievable ceiling $A$.
-- **Transfer to Deep RL:** Provides a cleaner experimental methodology for comparing RL algorithms
-  across compute budgets on bounded success-rate tasks (e.g., robotic manipulation, locomotion suites).
+## Long and uneven rollouts
 
-### B. Bounded-Staleness Asynchronous Policy Gradients
-- **Source:** [AReaL (2025)](https://arxiv.org/abs/2505.24298) (building on classical async RL like
-  [Sample Factory (ICML 2020)](https://arxiv.org/abs/2006.11751) and
-  [SEED RL (ICLR 2020)](https://arxiv.org/abs/1910.06591))
-- **General Insight:** Fully synchronous rollout-then-update loops suffer severe straggler stalls
-  whenever episode lengths vary wildly. Decoupling rollout workers from learners while enforcing
-  an explicit **staleness bound** and a **decoupled PPO surrogate objective** recovers 2–3× wall-clock
-  throughput without sacrificing asymptotic reward.
-- **Transfer to Deep RL:** Directly applicable to variable-horizon robotics tasks, real-world async
-  robot farms, and multi-node heterogeneous simulators.
+[AReaL, Figs. 4–5](https://arxiv.org/abs/2505.24298) measures the trade-off between
+asynchronous throughput and stale data in reasoning tasks. [OpenAI Five, Appendix M](https://arxiv.org/abs/1912.06680)
+deliberately delays samples from games. [SAO, Fig. 4](https://arxiv.org/abs/2607.07508)
+uses a learned baseline to avoid waiting for a group.
 
-### C. Entropy Collapse Dynamics & Asymmetric / Covariance-Gated Clipping
-- **Sources:** [Entropy Mechanism of RL (2025)](https://arxiv.org/abs/2505.22617),
-  [DAPO (2025)](https://arxiv.org/abs/2503.14476)
-- **General Insight:** Under scaled on-policy updates, policy entropy decays quickly and caps
-  further improvement. Entropy drop is governed by the covariance between action probabilities and
-  advantage-weighted logit updates; symmetric PPO clipping suppresses low-probability exploratory
-  actions more than high-probability ones.
-- **Transfer to Deep RL:** **Asymmetric clipping (`Clip-Higher`)** and **covariance-aware update
-  restraints (`Clip-Cov` / `KL-Cov`)** offer principled alternatives to brittle fixed entropy bonus
-  coefficients in discrete and continuous-action PPO.
+**Test in control.** Compare the version gap and time to target for fixed-length fragments
+and whole episodes. Keep total hardware fixed and track the proportion of long tasks in
+each batch. See [the infrastructure guide](async-infrastructure.md) for instrumentation.
 
-### D. Unbiased Estimator Design for Critic-Free Group-Relative RL
-- **Sources:** [Dr. GRPO (2025)](https://arxiv.org/abs/2503.20783),
-  [DAPO (2025)](https://arxiv.org/abs/2503.14476)
-- **General Insight:** Dividing advantages by per-group reward standard deviation or per-trajectory
-  length introduces subtle optimization biases (over-weighting low-variance easy episodes and
-  distorting episode length), and zero-variance batches contribute pure noise/wasted compute.
-- **Transfer to Deep RL:** Crucial whenever scaling critic-free or Monte-Carlo group-normalized
-  policy gradients in massively parallel simulation (e.g., reset-to-same-state parallel rollouts).
+## Entropy and normalization
 
----
+[Entropy Mechanism](https://arxiv.org/abs/2505.22617) studies token probabilities and
+updates to logits. [DAPO](https://arxiv.org/abs/2503.14476) experiments with asymmetric
+clipping. [Dr. GRPO](https://arxiv.org/abs/2503.20783) studies how a length-dependent
+weight changes the optimization of variable-length answers.
 
-## 2. What Does *Not* Transfer Automatically (Caution)
+**Test in control.** Compare a per-episode and a per-step loss at a matched transition
+budget. Separate episodes ending in success, failure and timeout. With a continuous
+policy, measure action dispersion and saturation at the actuator bounds. Discrete token
+entropy and differential entropy respond differently to changes in scale.
 
-| LLM-RL Assumption | Why It Breaks in General Deep RL |
-|:------------------|:---------------------------------|
-| **Strong pretrained prior ($\pi_{\text{ref}}$) + KL anchor** | Most classic/robotics deep RL starts from random initialization; strong KL regularization to an untrained prior stalls learning. |
-| **Static state-less prompt reset & deterministic verifiable terminal reward** | Embodied/control RL involves stochastic multi-step dynamics, partial observability, and dense/bootstrapped value credit assignment. |
-| **Critic-free group rollouts from identical initial state** | Cheap in stateless text generation, but requires simulator state cloning/branching in physics engines (often infeasible on real robots). |
-| **Sequence/token-length heuristics** | Specific to autoregressive token generation, though the underlying horizon-weighting math generalizes to variable-length episodes. |
+## Feedback and evaluation
+
+[MiMo-V2.6, §4.3](https://arxiv.org/abs/2610.11959) grades some coding tasks with reusable
+rubrics. [DrEureka, Tables I–II](https://arxiv.org/abs/2406.01967) evaluates simulation
+choices on physical robots. Both examples raise a practical question about how to audit
+a proxy once the policy becomes good at optimizing it.
+
+**Test in either setting.** Sample apparent successes and failures for a separate evaluation.
+Track false accepts, false rejects and the extra evaluation cost. Recheck after policy
+updates, since the distribution of mistakes can change.
+
+[Back to reading guides](../../README.md#reading-guides)
