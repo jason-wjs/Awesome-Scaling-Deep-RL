@@ -1,5 +1,23 @@
 # Changelog
 
+## v3.1 — 2027-01-02
+
+- Restored the opening question and moved measurement guidance to the two reading
+  routes. The Sources badge shows the catalog total.
+- Expanded eligible source types (`kinds`) in [config.yaml](../data/config.yaml) and
+  [validate.py](../scripts/validate.py) to include vetted `essay` (practitioner essays
+  and long-form engineering articles) and `talk` (technical talks), alongside `paper`,
+  `report`, and `blog` (`Engineering / research blog`).
+- Added the `practice` evidence label to distinguish transferable first-hand engineering
+  experience and diagnostic workflows from controlled benchmark tables.
+- Codified section maintenance priorities (active strengthening of task/environment
+  generation and reward/verifier reliability; selective bar on pure network/parameter
+  scaling), soft catalog size budgets (`80–120` sources, `15–25` infrastructure projects,
+  `8–12` reading guides) with ceiling warnings in `validate.py`, replacement/pruning rules,
+  and mandatory **Why include this work?** justifications in [maintenance-sop.md](maintenance-sop.md).
+- Added `incremental-or-redundant` and `promotional-only` rejection reason codes and
+  expanded offline unit tests in [test_catalog.py](../tests/test_catalog.py).
+
 ## v3.0 — 2027-01-01
 
 - Renamed the existing repository from `Awesome-Scaling-Deep-RL` to `Awesome-Scaling-RL`.

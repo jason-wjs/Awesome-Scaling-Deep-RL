@@ -7,7 +7,7 @@
 #     arxiv_id: "XXXX.XXXXX"   # optional if non-arXiv
 #     url: "https://..."
 #     reviewed_at: "YYYY-MM-DD"
-#     reason_code: out-of-scope-imitation | out-of-scope-llm-benchmark | out-of-scope-world-model | insufficient-scaling-evidence | engineering-only
+#     reason_code: out-of-scope-imitation | out-of-scope-llm-benchmark | out-of-scope-world-model | insufficient-scaling-evidence | engineering-only | incremental-or-redundant | promotional-only | duplicate
 #     reason: "Concise explanation of why this candidate was rejected."
 
 rejected:

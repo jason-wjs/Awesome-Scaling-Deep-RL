@@ -3,9 +3,7 @@ repo:
   owner: jason-wjs
   slug: Awesome-Scaling-RL
   tagline: How do we turn more compute, experience, and feedback into more capable agents?
-  scope: >-
-    We look for a measured trade-off, a scaling law or a failure mode in the RL loop.
-    A higher benchmark score or a faster system alone cannot tell us which resource helped.
+  scope: A collection of resources on scaling reinforcement learning across games, control, robotics, and language agents.
 
 tracks:
   performance:
@@ -14,7 +12,7 @@ tracks:
     measure: Hold the task and evaluation fixed. Compare return at a fixed budget or time and GPU-hours to a target score.
   acquisition:
     title: Capability acquisition
-    question: What does it cost to add the next reliable skill?
+    question: What does it cost to acquire the next reliable skill?
     measure: Fix a reliability threshold. Count distinct tasks, new robot ports, failed attempts, engineering time and compute separately.
 
 sections:
@@ -49,12 +47,23 @@ evidence:
   controlled: A sweep, ablation or comparison with a stated baseline.
   analysis: A derivation or model under explicit assumptions.
   systems: A measured property of a particular training stack.
-  field: A result reported from an operating pipeline or deployment. Attribution can remain open.
+  field: A measured result reported from an operating pipeline or deployment. Attribution can remain open.
+  practice: First-hand engineering experience, failure patterns or diagnostic workflows from operating RL systems, without a controlled benchmark table.
 
 kinds:
   paper: Paper
   report: Technical report
-  blog: Engineering blog
+  blog: Engineering / research blog
+  essay: Practitioner essay
+  talk: Technical talk
+
+catalog_budget:
+  sources_target_min: 80
+  sources_review_ceiling: 120
+  infrastructure_target_min: 15
+  infrastructure_review_ceiling: 25
+  guides_target_min: 8
+  guides_review_ceiling: 12
 
 domains:
   games: Games

@@ -9,16 +9,14 @@
 
 **How do we turn more compute, experience, and feedback into more capable agents?**
 
-Explore 56 papers, 7 technical reports and 2 engineering posts on reinforcement learning across games, control, robotics and language agents.
+A collection of resources on scaling reinforcement learning across games, control, robotics, and language agents.
 
-We look for a measured trade-off, a scaling law or a failure mode in the RL loop. A higher benchmark score or a faster system alone cannot tell us which resource helped.
-
-| Start here | What to measure |
+| Start here | Key question |
 |:---|:---|
-| [**Policy performance**](#policy-performance)<br>How much better can one policy get with a larger budget? | Hold the task and evaluation fixed. Compare return at a fixed budget or time and GPU-hours to a target score. |
-| [**Capability acquisition**](#capability-acquisition)<br>What does it cost to add the next reliable skill? | Fix a reliability threshold. Count distinct tasks, new robot ports, failed attempts, engineering time and compute separately. |
+| [**Policy Performance**](#policy-performance) | How much better can one policy get with a larger budget? |
+| [**Capability Acquisition**](#capability-acquisition) | What does it cost to acquire the next reliable skill? |
 
-[Reading guides](#reading-guides) · [Diagnostics](#diagnostics) · [RL Infrastructure (10)](#rl-infrastructure) · [Curation](docs/curation-rubric.md) · [Contribute](#contributing)
+[Reading Guides](#reading-guides) · [Diagnostics](#diagnostics) · [RL Infrastructure](#rl-infrastructure) · [Contributing](#contributing)
 
 ## Browse by topic
 
@@ -49,6 +47,8 @@ We look for a measured trade-off, a scaling law or a failure mode in the RL loop
 
 ### Policy performance
 
+Hold the task and evaluation fixed. Compare return at a fixed budget or time and GPU-hours to a target score.
+
 | Question | First check | Read the evidence |
 |:---|:---|:---|
 | **Where should the next GPU-hour go?** | Compare model size, batch size and updates per interaction at fixed return. Record the evaluation budget too. | [Compute-Optimal Value RL](#source-fu-2025-compute-optimal-value-rl) · [DreamerV3](#source-dreamerv3) · [ScaleRL](#source-khatri-2025-scalerl) · [R1-Zero](#source-deepseek-r1-zero) |
@@ -59,6 +59,8 @@ We look for a measured trade-off, a scaling law or a failure mode in the RL loop
 | **When is another rollout worth paying for?** | Inspect the objective, variation within a group and grading cost. | [MaxRL](#source-maxrl) · [DAPO](#source-yu-2025-dapo) · [GDPO](#source-gdpo) · [MiMo-V2.6](#source-mimo-v26) |
 
 ### Capability acquisition
+
+Fix a reliability threshold. Count distinct tasks, new robot ports, failed attempts, engineering time and compute separately.
 
 | Question | First check | Read the evidence |
 |:---|:---|:---|
@@ -94,7 +96,8 @@ Each finding names its setting and points to a passage, table or figure in the l
 - **Controlled** — A sweep, ablation or comparison with a stated baseline.
 - **Analysis** — A derivation or model under explicit assumptions.
 - **Systems** — A measured property of a particular training stack.
-- **Field** — A result reported from an operating pipeline or deployment. Attribution can remain open.
+- **Field** — A measured result reported from an operating pipeline or deployment. Attribution can remain open.
+- **Practice** — First-hand engineering experience, failure patterns or diagnostic workflows from operating RL systems, without a controlled benchmark table.
 
 Open questions and proposed experiments appear in the guides. [See the inclusion rules](docs/curation-rubric.md).
 
@@ -170,7 +173,7 @@ For reusable systems and examples, see [RL Infrastructure](#rl-infrastructure).
 | Source and setting | Finding and evidence |
 |:---|:---|
 | <a id="source-rocket"></a>[**RL infrastructure at Microsoft AI**](https://microsoft.ai/pdf/RL-Infrastructure-at-Microsoft-AI.pdf)<br>Technical report · Microsoft AI 2026<br>Tool-using agents, Language<br>`async` `distributed` `compute` `horizon` | **Policy performance** · Systems · Fig. 4 and pp. 6–7<br>Rocket allocates spare learner capacity to shorten queues. One illustrated group waited 12 seconds after completion. Tokens also aged during generation and while waiting for other responses. |
-| <a id="source-tinker-kl0"></a>[**Zero Train-Inference Mismatch on Tinker**](https://thinkingmachines.ai/news/zero-train-inference-mismatch/)<br>Engineering blog · Thinking Machines Lab 2026<br>Language<br>`numerics` `async` `implementation` | **Policy performance** · Systems · Catching bugs with KL0 and Non-zero KL cases<br>On supported models, matching inputs and weights yielded bitwise-identical token log probabilities. This check caught checkpoint precision errors. Asynchronous weight lag can still produce nonzero KL. |
+| <a id="source-tinker-kl0"></a>[**Zero Train-Inference Mismatch on Tinker**](https://thinkingmachines.ai/news/zero-train-inference-mismatch/)<br>Engineering / research blog · Thinking Machines Lab 2026<br>Language<br>`numerics` `async` `implementation` | **Policy performance** · Systems · Catching bugs with KL0 and Non-zero KL cases<br>On supported models, matching inputs and weights yielded bitwise-identical token log probabilities. This check caught checkpoint precision errors. Asynchronous weight lag can still produce nonzero KL. |
 | <a id="source-fu-2025-areal"></a>[**AReaL: A Large-Scale Asynchronous Reinforcement Learning System for Language Reasoning**](https://arxiv.org/abs/2505.24298)<br>Paper · [NeurIPS 2025](https://proceedings.neurips.cc/paper_files/paper/2025/hash/33c00862bfa29ac72ecf630a41e19352-Abstract-Conference.html) · [Code](https://github.com/areal-project/AReaL)<br>Language<br>`async` `distributed` `policy-gradient` `compute` | **Policy performance** · Systems · Figs. 4–5<br>Balancing rollout and learner workloads to bound sample age, together with a modified PPO objective, gave up to 2.77× speedup over synchronous baselines at equal GPU count on math and code tasks. |
 | <a id="source-seo-2025-fasttd3"></a>[**FastTD3: Simple, Fast, and Capable Reinforcement Learning for Humanoid Control**](https://arxiv.org/abs/2505.22642)<br>Paper · arXiv 2025 · [Code](https://github.com/younggyoseo/FastTD3)<br>Robotics<br>`off-policy` `parallelism` `batch-size` `critic` `robotics` `compute` | **Policy performance** · Systems · Figs. 3, 5–6<br>Combining GPU simulation, large batches and a distributional critic let FastTD3 solve several HumanoidBench tasks in under three hours on one A100. |
 | <a id="source-suarez-2024-pufferlib"></a>[**PufferLib: Making Reinforcement Learning Libraries and Environments Play Nice**](https://arxiv.org/abs/2406.12905)<br>Paper · arXiv 2024 · [Code](https://github.com/PufferAI/PufferLib)<br>Games<br>`on-policy` `parallelism` `async` `compute` `implementation` | **Policy performance** · Systems · Tables 1–2<br>PufferLib measures emulation overhead and vectorized steps per second separately. The relative cost of wrapping an environment depends on how fast its own step function runs. |
@@ -226,7 +229,7 @@ For reusable systems and examples, see [RL Infrastructure](#rl-infrastructure).
 
 | Source and setting | Finding and evidence |
 |:---|:---|
-| <a id="source-flexion-fuse"></a>[**FUSE: A New Post-Training Paradigm for Robot Learning**](https://flexion.ai/news/fuse-a-new-post-training-paradigm-for-robot-learning)<br>Engineering blog · Flexion 2026<br>Robotics<br>`post-training` `skill-cost` `sim-to-real` `transfer` `parallelism` `robotics` | **Policy performance** · Field · Fig. 3<br>Flexion reports average training success around 26%, 72% and over 95% after 1, 10 and 50 GPU-hours across selected skills. The report evaluates hardware separately.<br><br>**Policy performance** · Field · Figs. 4–5<br>After one simulation calibration cycle, hardware tube insertion improved from 85% to 96%. The broader hardware test covered eight selected skills with 100 trials each.<br><br>**Capability acquisition** · Field · Figs. 6–7<br>Of 91 reported unlocks, 51 were new skills and 40 were ports. The share meeting the target within three engineering interventions rose from 6% to 38% across Q1 and Q4 starts. Task mix may differ.<br><br>**Capability acquisition** · Field · Fig. 8<br>The median completed port to another robot took under 10% of the original development time. This compares elapsed time among completed ports and leaves total cost per attempted skill open. |
+| <a id="source-flexion-fuse"></a>[**FUSE: A New Post-Training Paradigm for Robot Learning**](https://flexion.ai/news/fuse-a-new-post-training-paradigm-for-robot-learning)<br>Engineering / research blog · Flexion 2026<br>Robotics<br>`post-training` `skill-cost` `sim-to-real` `transfer` `parallelism` `robotics` | **Policy performance** · Field · Fig. 3<br>Flexion reports average training success around 26%, 72% and over 95% after 1, 10 and 50 GPU-hours across selected skills. The report evaluates hardware separately.<br><br>**Policy performance** · Field · Figs. 4–5<br>After one simulation calibration cycle, hardware tube insertion improved from 85% to 96%. The broader hardware test covered eight selected skills with 100 trials each.<br><br>**Capability acquisition** · Field · Figs. 6–7<br>Of 91 reported unlocks, 51 were new skills and 40 were ports. The share meeting the target within three engineering interventions rose from 6% to 38% across Q1 and Q4 starts. Task mix may differ.<br><br>**Capability acquisition** · Field · Fig. 8<br>The median completed port to another robot took under 10% of the original development time. This compares elapsed time among completed ports and leaves total cost per attempted skill open. |
 | <a id="source-intellect-4"></a>[**INTELLECT-4**](https://www.primeintellect.ai/papers/intellect-4.pdf)<br>Technical report · Prime Intellect 2026 · [Code](https://github.com/PrimeIntellect-ai/prime-rl)<br>Tool-using agents, Language<br>`numerics` `async` `policy-gradient` `instability` | **Policy performance** · Systems · §3.4.1 and Appendix M<br>The team reports that trainer–sampler KL diverged over long runs with IcePop alone. Exact score centering with sampling-support replay prevented that divergence in their setup. |
 | <a id="source-mimo-v26"></a>[**MiMo-V2.6: Scaling Reinforcement Learning Towards Self-Improvement**](https://arxiv.org/abs/2610.11959)<br>Technical report · Xiaomi 2026<br>Tool-using agents, Language<br>`grading` `reward` `compute` `post-training` | **Policy performance** · Systems · Fig. 3 and §4.1<br>Grading accounted for 12.7% of MiMo-V2.6-Pro RL compute. Rollouts and training accounted for 43.8% and 43.5%. This is one allocation, with no claim of optimality.<br><br>**Capability acquisition** · Field · §4.3.1, Fig. 7 and Eq. 2<br>For selected coding tasks with high pass rates, the team built rubrics from offline attempts and reused them to score each new solution and its development process. The report leaves the cost of building each rubric open.<br><br>**Policy performance** · Controlled · §4.3.2 and Fig. 8<br>In a separate code-only Flash experiment, online grading of mixed-outcome groups sustained pass-rate gains through step 52. Without it, trajectories grew longer and hit the token limit more often. |
 | <a id="source-deepseek-r1-zero"></a>[**DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning**](https://arxiv.org/abs/2501.12948v2)<br>Technical report · DeepSeek 2025 · [Project](https://github.com/deepseek-ai/DeepSeek-R1)<br>Language<br>`post-training` `compute` `horizon` | **Policy performance** · Field · arXiv v2, pp. 3–4, Fig. 1<br>At step 8,200, the R1-Zero rollout limit doubled from 32,768 to 65,536 tokens. Response length and accuracy jumped together. Training steps alone therefore obscure a change in the sampling budget. |

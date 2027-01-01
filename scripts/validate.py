@@ -24,6 +24,8 @@ REASONS = {
     "out-of-scope-world-model",
     "engineering-only",
     "insufficient-scaling-evidence",
+    "incremental-or-redundant",
+    "promotional-only",
     "duplicate",
 }
 
@@ -88,11 +90,28 @@ def validate_catalog(config, sources, roadmap, infrastructure, rejected) -> list
     strings(config["repo"], ["name", "owner", "slug", "tagline", "scope"], "repo")
     tracks = config["tracks"]
     check(set(tracks) == {"performance", "acquisition"}, "Both scaling tracks are required")
-    check(set(config["kinds"]) == {"paper", "report", "blog"}, "Unknown or missing source kinds")
     check(
-        set(config["evidence"]) == {"systems", "field", "controlled", "analysis"},
+        set(config["kinds"]) == {"paper", "report", "blog", "essay", "talk"},
+        "Unknown or missing source kinds",
+    )
+    check(
+        set(config["evidence"]) == {"systems", "field", "controlled", "analysis", "practice"},
         "Unknown or missing evidence categories",
     )
+    budget = config.get("catalog_budget")
+    if isinstance(budget, dict):
+        for low_key, high_key in (
+            ("sources_target_min", "sources_review_ceiling"),
+            ("infrastructure_target_min", "infrastructure_review_ceiling"),
+            ("guides_target_min", "guides_review_ceiling"),
+        ):
+            low, high = budget.get(low_key), budget.get(high_key)
+            check(
+                type(low) is int and type(high) is int and 0 < low <= high,
+                f"Invalid catalog_budget bounds for {low_key}/{high_key}",
+            )
+    else:
+        errors.append("Missing catalog_budget configuration")
     for key, item in tracks.items():
         strings(item, ["title", "question", "measure"], key)
     check(
@@ -298,8 +317,26 @@ def validate_markdown(path: Path, content: str) -> list[str]:
     return errors
 
 
+def budget_warnings(config, sources, infrastructure) -> list[str]:
+    warnings = []
+    budget = config.get("catalog_budget", {})
+    src_cap = budget.get("sources_review_ceiling")
+    if isinstance(src_cap, int) and len(sources) >= src_cap:
+        warnings.append(
+            f"Catalog reached {len(sources)} sources (soft review ceiling {src_cap}); "
+            "audit for pruning or replacement before expanding."
+        )
+    infra_cap = budget.get("infrastructure_review_ceiling")
+    if isinstance(infra_cap, int) and len(infrastructure) >= infra_cap:
+        warnings.append(
+            f"Infrastructure list reached {len(infrastructure)} projects (soft review ceiling {infra_cap}); "
+            "audit for overlap before expanding."
+        )
+    return warnings
+
+
 def check_single_url(url: str, timeout: float = 15.0) -> tuple[str, int | None, str | None]:
-    headers = {"User-Agent": "Mozilla/5.0 (compatible; Awesome-Scaling-RL-Validator/3.0)"}
+    headers = {"User-Agent": "Mozilla/5.0 (compatible; Awesome-Scaling-RL-Validator/3.1)"}
     for method in ("HEAD", "GET"):
         req = urllib.request.Request(url, headers=headers, method=method)
         try:
@@ -331,6 +368,7 @@ def main() -> int:
         rejected = load_yaml("rejected.yaml")["rejected"]
         errors = validate_catalog(config, sources, roadmap, infrastructure, rejected)
         if not errors:
+            warnings.extend(budget_warnings(config, sources, infrastructure))
             expected = render_readme()
             if not args.skip_readme_sync and (
                 not README_PATH.is_file() or README_PATH.read_text(encoding="utf-8") != expected

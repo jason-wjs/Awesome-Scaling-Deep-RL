@@ -72,7 +72,6 @@ def render_readme() -> str:
     roadmap = load_yaml("roadmap.yaml")
     infrastructure = load_yaml("infrastructure.yaml")["infrastructure"]
     by_id = {s["id"]: s for s in sources}
-    kinds = Counter(s["kind"] for s in sources)
     counts = Counter(s["section"] for s in sources)
     repo = config["repo"]
     repo_url = f"https://github.com/{repo['owner']}/{repo['slug']}"
@@ -92,28 +91,20 @@ def render_readme() -> str:
         "",
         f"**{repo['tagline']}**",
         "",
-        (
-            f"Explore {kinds['paper']} papers, {kinds['report']} technical reports and {kinds['blog']} "
-            "engineering posts on reinforcement learning across games, control, robotics and language agents."
-        ),
-        "",
         repo["scope"],
         "",
-        "| Start here | What to measure |",
+        "| Start here | Key question |",
         "|:---|:---|",
     ]
     for track in config["tracks"].values():
         title = track["title"]
-        lines.append(
-            f"| [**{title}**](#{anchor(title)})<br>{cell(track['question'])} | {cell(track['measure'])} |"
-        )
+        lines.append(f"| [**{title.title()}**](#{anchor(title)}) | {cell(track['question'])} |")
 
     lines += [
         "",
         (
-            "[Reading guides](#reading-guides) · [Diagnostics](#diagnostics) · "
-            f"[RL Infrastructure ({len(infrastructure)})](#rl-infrastructure) · [Curation](docs/curation-rubric.md) · "
-            "[Contribute](#contributing)"
+            "[Reading Guides](#reading-guides) · [Diagnostics](#diagnostics) · "
+            "[RL Infrastructure](#rl-infrastructure) · [Contributing](#contributing)"
         ),
         "",
         "## Browse by topic",
@@ -137,6 +128,8 @@ def render_readme() -> str:
         lines += [
             "",
             f"### {track['title']}",
+            "",
+            track["measure"],
             "",
             "| Question | First check | Read the evidence |",
             "|:---|:---|:---|",
