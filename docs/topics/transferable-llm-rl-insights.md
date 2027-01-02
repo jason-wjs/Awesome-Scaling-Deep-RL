@@ -50,4 +50,4 @@ a proxy once the policy becomes good at optimizing it.
 Track false accepts, false rejects and the extra evaluation cost. Recheck after policy
 updates, since the distribution of mistakes can change.
 
-[Back to reading guides](../../README.md#reading-guides)
+[Back to RL at scale in practice](../../README.md#8-rl-at-scale-in-practice)

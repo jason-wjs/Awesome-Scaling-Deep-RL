@@ -43,4 +43,4 @@ For all three, compare the final policy on a separate test. Track success, cover
 cost per evaluated attempt and agreement with a trusted evaluator. If the metric improves
 while external success stays flat, investigate the feedback before increasing scale.
 
-[Back to feedback and credit assignment](../../README.md#rewards-feedback-and-credit-assignment)
+[Back to feedback and credit assignment](../../README.md#5-scaling-feedback)

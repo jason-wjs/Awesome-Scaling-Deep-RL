@@ -53,4 +53,4 @@ accepted interactions and GPU-hours separately. Include skipped or timed-out tas
 the accounting. A queue policy that preferentially drops hard tasks may make training
 look faster simply by changing the training distribution.
 
-[Back to infrastructure](../../README.md#rl-infrastructure-and-systems)
+[Back to infrastructure](../../README.md#6-scaling-rl-infrastructure)

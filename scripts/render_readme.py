@@ -6,7 +6,6 @@ from __future__ import annotations
 import argparse
 import re
 import sys
-from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -43,91 +42,144 @@ def cell(value: str) -> str:
     return " ".join(value.split()).replace("|", "\\|")
 
 
-def source_row(source: dict, config: dict) -> str:
-    title = cell(source["title"])
-    citation = f'<a id="source-{source["id"]}"></a>[**{title}**]({source["url"]})'
-    kind = config["kinds"][source["kind"]]
-    venue = f"{cell(source['venue'])} {source['year']}"
+DIAGNOSTICS_PATH = ROOT / "docs" / "diagnostics.md"
+BANNER = "<!-- Generated from data/*.yaml by scripts/render_readme.py. -->"
+
+
+def source_entry(source: dict) -> str:
+    """Keep the short name visible and retain the full title on the link."""
+    title = source["title"].replace('"', "&quot;")
+    citation = (
+        f'<a id="source-{source["id"]}"></a>**[{source["short_name"]}]({source["url"]} "{title}")**'
+    )
+    venue = f"{source['venue']} {source['year']}"
     if source.get("venue_url"):
         venue = f"[{venue}]({source['venue_url']})"
-    info = [f"{kind} · {venue}"]
+    refs = [citation, venue]
     for key, label in (("code", "Code"), ("project", "Project")):
         if source.get(key):
-            info.append(f"[{label}]({source[key]})")
-    domains = ", ".join(config["domains"][key] for key in source["domains"])
-    tags = " ".join(f"`{tag}`" for tag in source["tags"])
-    findings = []
-    for claim in source["claims"]:
-        track = config["tracks"][claim["track"]]["title"]
-        findings.append(
-            f"**{track}** · {claim['evidence'].capitalize()} · {cell(claim['locator'])}"
-            f"<br>{cell(claim['finding'])}"
-        )
-    return f"| {citation}<br>{' · '.join(info)}<br>{domains}<br>{tags} | {'<br><br>'.join(findings)} |"
+            refs.append(f"[{label}]({source[key]})")
+
+    findings = [f"{' '.join(c['finding'].split())} *({c['locator']})*" for c in source["claims"]]
+    heading = "- " + " · ".join(refs)
+    if len(findings) == 1:
+        return f"{heading} — {findings[0]}"
+    return heading + "".join(f"\n  - {finding}" for finding in findings)
+
+
+def project_list(config: dict, infrastructure: list[dict]) -> list[str]:
+    lines = ["### Frameworks & Infrastructure", ""]
+    for layer, title in config["infra_layers"].items():
+        lines += [f"#### {title}", ""]
+        for project in infrastructure:
+            if project["layer"] == layer:
+                name = f"**[{project['name']}]({project['url']})**"
+                example = f"[{project['example']}]({project['reference']})"
+                lines.append(f"- {name} — {project['focus']} {example}")
+        lines.append("")
+    return lines
 
 
 def render_readme() -> str:
     config = load_yaml("config.yaml")
     sources = load_yaml("sources.yaml")["sources"]
-    roadmap = load_yaml("roadmap.yaml")
-    infrastructure = load_yaml("infrastructure.yaml")["infrastructure"]
-    by_id = {s["id"]: s for s in sources}
-    counts = Counter(s["section"] for s in sources)
     repo = config["repo"]
-    repo_url = f"https://github.com/{repo['owner']}/{repo['slug']}"
-
-    def links(ids: list[str]) -> str:
-        return " · ".join(f"[{cell(by_id[key]['short_name'])}](#source-{key})" for key in ids)
-
+    chapters = {f"{i}. {section['title']}": section for i, section in enumerate(config["sections"], 1)}
     lines = [
-        "<!-- Generated from data/*.yaml by scripts/render_readme.py. -->",
+        BANNER,
         "",
         f"# {repo['name']}",
-        "",
-        "[![Awesome](https://awesome.re/badge.svg)](https://awesome.re)",
-        f"[![Validate]({repo_url}/actions/workflows/validate.yml/badge.svg)]({repo_url}/actions/workflows/validate.yml)",
-        f"[![Sources](https://img.shields.io/badge/Sources-{len(sources)}-blue.svg)](#browse-by-topic)",
-        f"[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)]({repo_url}/pulls)",
         "",
         f"**{repo['tagline']}**",
         "",
         repo["scope"],
         "",
-        "| Start here | Key question |",
-        "|:---|:---|",
+        "## Contents",
+        "",
     ]
-    for track in config["tracks"].values():
-        title = track["title"]
-        lines.append(f"| [**{title.title()}**](#{anchor(title)}) | {cell(track['question'])} |")
+    for title in [*chapters, "Related Lists", "Contributing"]:
+        lines.append(f"- [{title}](#{anchor(title)})")
+    lines.append("")
 
+    for title, section in chapters.items():
+        key = section["id"]
+        lines += [f"## {title}", "", section["description"], ""]
+        if key == "why":
+            lines += ["### Perspectives", ""]
+            for item in config["perspectives"]:
+                lines.append(
+                    f"- **[{item['title']}]({item['url']})** · {item['author']}, {item['year']} — {item['takeaway']}"
+                )
+            lines += ["", "### Open questions", ""]
+            lines.extend(f"- {question}" for question in section["questions"])
+            lines.append("")
+
+        for group, label in section.get("groups", {}).items():
+            lines += [f"### {label}", ""]
+            if note := section.get("notes", {}).get(group):
+                lines += [note, ""]
+            for source in sources:
+                if source["section"] == key and source["group"] == group:
+                    lines.append(source_entry(source))
+            lines.append("")
+
+        if key == "infrastructure":
+            lines.extend(project_list(config, load_yaml("infrastructure.yaml")["infrastructure"]))
+        for guide in config["topics"]:
+            if guide["section"] == key:
+                lines += [f"*Further reading · [{guide['title']}]({guide['path']})*", ""]
+        if key == "optimization":
+            lines += ["[Find a training bottleneck by symptom](docs/diagnostics.md)", ""]
+
+    lines += ["## Related Lists", ""]
+    for rel in config["related_lists"]:
+        lines.append(f"- [{rel['name']}]({rel['url']}) — {rel['focus']}")
     lines += [
         "",
+        "## Contributing",
+        "",
         (
-            "[Reading Guides](#reading-guides) · [Diagnostics](#diagnostics) · "
-            "[RL Infrastructure](#rl-infrastructure) · [Contributing](#contributing)"
+            "To suggest a resource, follow the [selection criteria](docs/curation-rubric.md) "
+            "and explain what it adds to its chapter. "
+            "See the [maintenance guide](docs/maintenance-sop.md) for editing and validation."
         ),
         "",
-        "## Browse by topic",
-        "",
-        "| Topic | Question | Sources |",
-        "|:---|:---|---:|",
     ]
-    for section in config["sections"]:
-        title = section["title"]
-        lines.append(
-            f"| [{title}](#{anchor(title)}) | {cell(section['description'])} | {counts[section['id']]} |"
-        )
-    lines += ["", "### What's new", ""]
-    for entry in config["whats_new"]:
-        lines.append(f"- **{entry['date']}** — {entry['summary'].strip()}")
-    lines += ["", "[Full changelog](docs/changelog.md)", "", "## Reading guides", ""]
-    for topic in config["topics"]:
-        lines.append(f"- [**{topic['title']}**]({topic['path']}) — {topic['summary']}")
+    return "\n".join(lines)
 
+
+def render_diagnostics() -> str:
+    config = load_yaml("config.yaml")
+    roadmap = load_yaml("roadmap.yaml")
+    names = {s["id"]: s["short_name"] for s in load_yaml("sources.yaml")["sources"]}
+
+    def links(ids):
+        return " · ".join(f"[{cell(names[key])}](../README.md#source-{key})" for key in ids)
+
+    lines = [
+        BANNER,
+        "",
+        "# RL scaling diagnostics",
+        "",
+        (
+            "Start with a symptom, then choose a comparison below. "
+            "Each source links back to the [reading list](../README.md#contents)."
+        ),
+        "",
+        "| Bottleneck | Symptom | Experiment to try | Sources |",
+        "|:---|:---|:---|:---|",
+    ]
+    for item in roadmap["mechanism_matrix"]:
+        lines.append(
+            f"| {cell(item['bottleneck'])} | {cell(item['symptom'])} | "
+            f"{cell(item['remedy'])} | {links(item['sources'])} |"
+        )
     for key, track in config["tracks"].items():
         lines += [
             "",
-            f"### {track['title']}",
+            f"## {track['title']}",
+            "",
+            track["question"],
             "",
             track["measure"],
             "",
@@ -139,134 +191,26 @@ def render_readme() -> str:
                 lines.append(
                     f"| **{cell(route['question'])}** | {cell(route['guidance'])} | {links(route['sources'])} |"
                 )
-    lines += [
-        "",
-        "## Diagnostics",
-        "",
-        "<details>",
-        "<summary>Find a bottleneck by symptom</summary>",
-        "",
-        "| Bottleneck | Symptom | Experiment to try | Sources |",
-        "|:---|:---|:---|:---|",
-    ]
-    for item in roadmap["mechanism_matrix"]:
-        lines.append(
-            f"| {cell(item['bottleneck'])} | {cell(item['symptom'])} | {cell(item['remedy'])} | {links(item['sources'])} |"
-        )
-    lines += [
-        "",
-        "</details>",
-        "",
-        "## How to read the evidence",
-        "",
-        (
-            "Each finding names its setting and points to a passage, table or figure in the linked source. "
-            "A single report can support several kinds of evidence."
-        ),
-        "",
-    ]
-    for label, description in config["evidence"].items():
-        lines.append(f"- **{label.capitalize()}** — {description}")
-    lines += [
-        "",
-        (
-            "Open questions and proposed experiments appear in the guides. "
-            "[See the inclusion rules](docs/curation-rubric.md)."
-        ),
-        "",
-    ]
-    for section in config["sections"]:
-        lines += [f"## {section['title']}", ""]
-        if section["id"] == "infrastructure":
-            lines += [
-                "For reusable systems and examples, see [RL Infrastructure](#rl-infrastructure).",
-                "",
-            ]
-        groups = section.get("groups", {None: None})
-        if len(groups) > 1:
-            lines += [" · ".join(f"[{g}](#{anchor(g)})" for g in groups.values()), ""]
-        for key, label in groups.items():
-            if label:
-                lines += [f"### {label}", ""]
-            lines += ["| Source and setting | Finding and evidence |", "|:---|:---|"]
-            entries = [s for s in sources if s["section"] == section["id"] and s.get("group") == key]
-            for source in sorted(entries, key=lambda s: (-s["year"], s["title"].casefold())):
-                lines.append(source_row(source, config))
-            lines.append("")
-        lines += ["[Back to topics](#browse-by-topic)", ""]
+    return "\n".join(lines) + "\n"
 
-    lines += [
-        "## RL Infrastructure",
-        "",
-        (
-            "These projects let teams reuse environments, feedback and training systems across tasks. "
-            "For measured effects on learning, see [systems research](#rl-infrastructure-and-systems). "
-            "Algorithm implementations appear alongside their papers."
-        ),
-    ]
-    for layer, title in config["infra_layers"].items():
-        lines += [
-            "",
-            f"### {title}",
-            "",
-            "| Project | Domain | Scaling focus | Example |",
-            "|:---|:---|:---|:---|",
-        ]
-        for project in infrastructure:
-            if project["layer"] != layer:
-                continue
-            name = f"[**{cell(project['name'])}**]({project['url']})"
-            domain = config["infra_domains"][project["domain"]]
-            example = f"[{cell(project['example'])}]({project['reference']})"
-            lines.append(f"| {name} | {cell(domain)} | {cell(project['focus'])} | {example} |")
-    lines += ["", "<details>", "<summary>Tag glossary</summary>", "", "| Tag | Meaning |", "|:---|:---|"]
-    for tag, desc in config["tags"].items():
-        lines.append(f"| `{tag}` | {cell(desc)} |")
-    lines += ["", "</details>", "", "## Related lists", ""]
-    for rel in config["related_lists"]:
-        lines.append(f"- [{rel['name']}]({rel['url']}) — {rel['focus']}")
-    lines += [
-        "",
-        "## Contributing",
-        "",
-        (
-            "For a [research finding](docs/curation-rubric.md), edit [the source registry](data/sources.yaml) "
-            "and relevant [reading routes](data/roadmap.yaml). For [RL infrastructure](docs/curation-rubric.md#rl-infrastructure), "
-            "add a reusable system and a concrete example to [the infrastructure list](data/infrastructure.yaml). "
-            "The [configuration](data/config.yaml) defines sections and tags."
-        ),
-        "",
-        "From the repository root, use Python 3.11+ and PyYAML.",
-        "",
-        "```bash",
-        "python3 -m pip install pyyaml",
-        "python3 scripts/render_readme.py",
-        "python3 scripts/validate.py",
-        "python3 -m unittest discover -s tests",
-        "```",
-        "",
-        (
-            "A [biweekly review](docs/maintenance-sop.md) proposes updates through a single pull request. "
-            "A human reviews every merge."
-        ),
-        "",
-    ]
-    return "\n".join(lines)
+
+def generated_pages() -> dict[Path, str]:
+    return {README_PATH: render_readme(), DIAGNOSTICS_PATH: render_diagnostics()}
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="Check README without writing.")
+    parser.add_argument("--check", action="store_true", help="Check generated pages without writing.")
     args = parser.parse_args()
-    rendered = render_readme()
-    if args.check:
-        if not README_PATH.exists() or README_PATH.read_text(encoding="utf-8") != rendered:
-            print("README.md is stale. Run python3 scripts/render_readme.py", file=sys.stderr)
-            return 1
-        print("README.md matches the catalog.")
-    else:
-        README_PATH.write_text(rendered, encoding="utf-8")
-        print(f"Rendered {README_PATH}")
+    for path, rendered in generated_pages().items():
+        if args.check:
+            if not path.is_file() or path.read_text(encoding="utf-8") != rendered:
+                print(f"{path.name} is stale. Run python3 scripts/render_readme.py", file=sys.stderr)
+                return 1
+            print(f"{path.name} matches the catalog.")
+        else:
+            path.write_text(rendered, encoding="utf-8")
+            print(f"Rendered {path}")
     return 0
 
 

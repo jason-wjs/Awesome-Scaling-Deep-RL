@@ -40,4 +40,4 @@ with an off-policy agent on the same machine. Match observation and action defin
 reward, episode limits and evaluation seeds. Record both time to target and total
 transitions. If one run never reaches the target, include it at the budget limit.
 
-[Back to policy performance](../../README.md#policy-performance)
+[Back to scaling experience](../../README.md#4-scaling-experience)
