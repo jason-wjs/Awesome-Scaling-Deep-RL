@@ -14,7 +14,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 import yaml
-from render_readme import README_PATH, ROOT, anchor, load_yaml, render_readme
+from render_readme import ROOT, anchor, generated_pages, load_yaml
 
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 ARXIV = re.compile(r"\d{4}\.\d{4,5}")
@@ -126,13 +126,39 @@ def validate_catalog(config, sources, roadmap, infrastructure, rejected) -> list
         key = item["id"]
         check(SLUG.fullmatch(key) and key not in sections, f"Duplicate or invalid section: {key}")
         strings(item, ["title", "description"], key)
-        sections[key] = item.get("groups", {None: None})
-    for entry in config["whats_new"]:
-        strings(entry, ["summary"], "whats_new")
-        check_date(entry, "date", "whats_new")
+        groups = item.get("groups", {})
+        sections[key] = groups
+        if key == "why":
+            check(not groups, "Opening perspectives must stay separate from evidence groups")
+            questions = item.get("questions")
+            check(
+                isinstance(questions, list) and questions and all(map(nonempty, questions)),
+                "Missing opening questions",
+            )
+        else:
+            check(bool(groups), f"{key}: missing groups")
+        for group, title in groups.items():
+            check(SLUG.fullmatch(group) and nonempty(title), f"{key}: invalid group {group}")
+        for group, note in item.get("notes", {}).items():
+            check(group in groups and nonempty(note), f"{key}: invalid group note {group}")
+    check(
+        list(sections)
+        == [
+            "why",
+            "laws",
+            "optimization",
+            "experience",
+            "feedback",
+            "infrastructure",
+            "post-training",
+            "cases",
+        ],
+        "Unexpected chapter order",
+    )
     check(bool(config["topics"]), "At least one reading guide is required")
     for item in config["topics"]:
-        strings(item, ["title", "path", "summary"], "topics")
+        strings(item, ["title", "path", "section"], "topics")
+        check(item.get("section") in sections, f"Unknown guide section: {item.get('section')}")
         check((ROOT / item["path"]).is_file(), f"Missing topic: {item['path']}")
     for item in config["related_lists"]:
         strings(item, ["name", "focus"], "related_lists")
@@ -169,6 +195,16 @@ def validate_catalog(config, sources, roadmap, infrastructure, rejected) -> list
         if aid is not None:
             check(nonempty(aid) and ARXIV.fullmatch(aid), f"{ctx}: invalid arxiv_id")
             unique("arxiv_id", aid, ctx)
+
+    perspectives = config["perspectives"]
+    check(bool(perspectives), "Missing opening perspectives")
+    for index, item in enumerate(perspectives):
+        ctx = f"perspectives[{index}]"
+        source_identity(item, ctx)
+        strings(item, ["author", "takeaway", "locator"], ctx)
+        year = item.get("year")
+        check(type(year) is int and 1900 <= year <= date.today().year + 1, f"{ctx}: invalid year")
+        check("claims" not in item, f"{ctx}: put measured claims in sources.yaml")
 
     source_tracks = {}
     used_groups = set()
@@ -290,7 +326,7 @@ def markdown_anchors(content: str) -> list[str]:
     return [anchor(h) for h in headings] + re.findall(r'<a id="([^"]+)">', content)
 
 
-def validate_markdown(path: Path, content: str) -> list[str]:
+def validate_markdown(path: Path, content: str, pages=None) -> list[str]:
     errors = []
     anchors = set()
     for name in markdown_anchors(content):
@@ -305,8 +341,11 @@ def validate_markdown(path: Path, content: str) -> list[str]:
                 errors.append(f"{path.name}: missing anchor {link}")
         else:
             relative, _, fragment = link.partition("#")
-            target = path.parent / relative
-            if not target.exists():
+            target = (path.parent / relative).resolve()
+            if pages and target in pages:
+                if fragment and fragment not in markdown_anchors(pages[target]):
+                    errors.append(f"{path.name}: missing target anchor {link}")
+            elif not target.exists():
                 errors.append(f"{path.name}: missing target {link}")
             elif (
                 fragment
@@ -356,7 +395,7 @@ def main() -> int:
         "--check-links", action="store_true", help="Also probe external catalog and guide URLs."
     )
     parser.add_argument(
-        "--skip-readme-sync", action="store_true", help="Validate using the expected README."
+        "--skip-readme-sync", action="store_true", help="Validate using the expected generated pages."
     )
     args = parser.parse_args()
     warnings = []
@@ -369,15 +408,15 @@ def main() -> int:
         errors = validate_catalog(config, sources, roadmap, infrastructure, rejected)
         if not errors:
             warnings.extend(budget_warnings(config, sources, infrastructure))
-            expected = render_readme()
-            if not args.skip_readme_sync and (
-                not README_PATH.is_file() or README_PATH.read_text(encoding="utf-8") != expected
-            ):
-                errors.append("README.md is stale. Run python3 scripts/render_readme.py")
-            errors.extend(validate_markdown(README_PATH, expected))
             docs = {p: p.read_text(encoding="utf-8") for p in (ROOT / "docs").rglob("*.md")}
+            for path, expected in generated_pages().items():
+                if not args.skip_readme_sync and (
+                    not path.is_file() or path.read_text(encoding="utf-8") != expected
+                ):
+                    errors.append(f"{path.name} is stale. Run python3 scripts/render_readme.py")
+                docs[path] = expected
             for path, content in docs.items():
-                errors.extend(validate_markdown(path, content))
+                errors.extend(validate_markdown(path, content, docs))
     except (OSError, KeyError, TypeError, ValueError, AttributeError, yaml.YAMLError) as exc:
         print(f"Invalid catalog or document: {exc}", file=sys.stderr)
         return 1
@@ -385,12 +424,12 @@ def main() -> int:
     if args.check_links and not errors:
         urls = {
             item[k]
-            for item in sources + infrastructure + config["related_lists"]
+            for item in sources + infrastructure + config["related_lists"] + config["perspectives"]
             for k in ("url", "code", "project", "venue_url", "reference")
             if item.get(k) and not item[k].startswith("#")
         }
         for content in docs.values():
-            urls.update(re.findall(r"\]\((https://[^)]+)\)", content))
+            urls.update(re.findall(r"\]\((https://[^)\s]+)", content))
         print(f"Checking {len(urls)} external URLs...")
         with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
             for url, status, err in pool.map(check_single_url, sorted(urls)):
@@ -407,7 +446,7 @@ def main() -> int:
         return 1
     findings = sum(len(s["claims"]) for s in sources)
     print(
-        f"{len(sources)} sources, {findings} findings, {len(infrastructure)} infrastructure projects, "
+        f"{len(config['perspectives'])} perspectives, {len(sources)} sources, {findings} findings, {len(infrastructure)} infrastructure projects, "
         f"{len(rejected)} rejected, {len(errors)} errors, {len(warnings)} warnings."
     )
     return 0

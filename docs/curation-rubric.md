@@ -41,20 +41,25 @@ the scope.
 A domain-specific result can stand on its own. State what the authors evaluated.
 Label any cross-domain proposal as an experiment in a guide.
 
-### Section maintenance priorities
+### Chapter priorities
 
-Do not pad thin sections to balance counts, and do not accumulate incremental variants in
-mature ones:
+The two questions guide selection across all eight chapters. Keep one primary home
+for a source and link to it from other chapters when it changes the comparison.
 
-- **Active strengthening:** *Environments and Experience Generation* (task supply,
-  curriculum, open-ended environments) and *Rewards, Feedback and Credit Assignment*
-  (verifier reliability, reward hacking, grading cost).
-- **High priority:** *Scaling Laws and Resource Allocation*, *RL Infrastructure and
-  Systems*, *RL Post-Training and Generalization*, and *Large-Scale RL Case Studies*.
-- **Selective high bar:** *Algorithms and Optimization*. Deprioritize pure network depth,
-  width, or parameter scaling and incremental architectural tweaks. Focus on exploration,
-  plasticity, long-horizon credit assignment, optimization stability, and counterexamples
-  that revise prior scaling conclusions.
+- **Why Scale RL?** Keep a short set of original, signed arguments about scaling.
+  Each perspective must identify a specific constraint, offer a distinct explanation
+  and lead to a testable question in the catalog. Check the author's original text
+  and record the passage in `perspectives` in [config.yaml](../data/config.yaml).
+  Attribute each argument and explain its relevance in the PR. Use this opening for
+  context only. Empirical results and practitioner findings still need the evidence
+  and scoring checks below. Link to the existing entry if the essay is already a source.
+- **Scaling Experience** and **Scaling Feedback** deserve particular attention.
+  Look for task supply, curriculum design, verifier reliability and grading cost.
+- **Scaling Laws & Compute Allocation**, **Scaling RL Infrastructure**,
+  **Scaling Capabilities** and **RL at Scale in Practice** need comparable budgets,
+  system measurements, adaptation costs or field reports that reveal a constraint.
+- **Scaling the Learner** is already well represented. Prioritize counterexamples,
+  plasticity, exploration and stability over incremental changes in network size.
 
 ## 2. Eligible source types
 
@@ -191,7 +196,7 @@ research score above applies separately to claims about its effect on learning.
    catalog finding that demonstrates the capability. Check the current version.
    A paper is optional. Star counts do not establish engineering value.
 
-Choose one primary layer per project.
+The framework list sits in chapter 6, alongside the systems research. Choose one primary layer per project.
 
 - **Environment & Feedback Infrastructure** includes parallel robot environments,
   task execution and reusable scoring. For example, mjlab provides environment

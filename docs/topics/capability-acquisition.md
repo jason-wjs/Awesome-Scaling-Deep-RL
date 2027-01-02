@@ -71,4 +71,4 @@ same model, compute budget and hardware acceptance test. Log engineer-hours, tra
 restarts, rejected skills and time to first passing evaluation. Re-run the old tasks
 to measure regressions. This would test whether reuse lowers cost at fixed reliability.
 
-[Back to the reading routes](../../README.md#capability-acquisition)
+[Back to scaling capabilities](../../README.md#7-scaling-capabilities)

@@ -3,7 +3,7 @@ repo:
   owner: jason-wjs
   slug: Awesome-Scaling-RL
   tagline: How do we turn more compute, experience, and feedback into more capable agents?
-  scope: A collection of resources on scaling reinforcement learning across games, control, robotics, and language agents.
+  scope: Papers, technical reports, engineering blogs and tools for scaling reinforcement learning across games, control, robotics and language agents.
 
 tracks:
   performance:
@@ -16,32 +16,97 @@ tracks:
     measure: Fix a reliability threshold. Count distinct tasks, new robot ports, failed attempts, engineering time and compute separately.
 
 sections:
+  - id: why
+    title: Why Scale RL?
+    description: When does more practice make an agent better? These essays examine three constraints on learning from experience.
+    questions:
+      - "Does pretraining save compute overall? [XLand](#source-xland) compares adaptation budgets that exclude the initial training run."
+      - "What if a cheap check rewards the wrong behavior? Compare [Eureka](#source-eureka) in simulation with the hardware tests in [DrEureka](#source-dr-eureka)."
   - id: laws
-    title: Scaling Laws and Resource Allocation
-    description: Given a budget, how should it be split across model size, interactions and updates?
-  - id: optimization
-    title: Algorithms and Optimization
-    description: Which changes let a larger model, batch or update budget improve the policy?
+    title: Scaling Laws & Compute Allocation
+    description: A bigger budget can buy a larger model, more interactions or more updates per interaction. Which trade-offs can a small run predict?
     groups:
-      capacity: Model capacity and representation
-      updates: Critics, replay and update ratios
-      gradients: Policy gradients and batch size
+      trends: Empirical scaling laws
+      allocation: Spending a fixed compute budget
+    notes:
+      allocation: "A run can reach the same score sooner or reach a higher score eventually. [ScaleRL](#source-khatri-2025-scalerl) separates those effects."
+  - id: optimization
+    title: Scaling the Learner
+    description: When a larger network stops helping, check what the critic learns, how often it trains on the same data and whether it can still adapt.
+    groups:
+      capacity: Model capacity and architecture
+      updates: Critics and data reuse
+      gradients: Batch size and policy updates
       stability: Stability over long runs
-  - id: infrastructure
-    title: RL Infrastructure and Systems
-    description: Which bottleneck limits learning per hour? Measure sample age and numerical agreement alongside throughput.
+    notes:
+      stability: "After increasing updates per interaction, check for features that disappear and units that stop responding."
   - id: experience
-    title: Environments and Experience Generation
-    description: When do more simulators, new tasks or larger datasets provide useful experience?
+    title: Scaling Experience
+    description: A million simulators can all start in the same state. Which changes give the learner more useful situations to practice?
+    groups:
+      simulation: Parallel simulation
+      exploration: Exploration and curriculum
+      tasks: Task generation
+      replay: Learning from stored experience
+    notes:
+      exploration: "If parallel workers visit similar states, try varying the policies or the starting conditions."
   - id: feedback
-    title: Rewards, Feedback and Credit Assignment
-    description: Can the agent still distinguish better actions as tasks get longer or success becomes common?
+    title: Scaling Feedback
+    description: Can the learner tell which action helped? Check what the reward measures, how scores are combined and how long it takes for feedback to arrive.
+    groups:
+      rewards: Designing rewards for new tasks
+      grading: When more samples get the same score
+      horizon: Credit over long horizons
+    notes:
+      grading: "Compare two causes of a tie. Every response may earn the same reward, or aggregation may erase differences between responses. For the compute cost of richer grading, see [MiMo](#source-mimo-v26)."
+  - id: infrastructure
+    title: Scaling RL Infrastructure
+    description: Follow a sample from the environment to the learner. Measure how fast it arrives, how old it is and whether both systems agree on its probability.
+    groups:
+      distributed: Distributed sampling and training
+      async: When rollouts go stale
+      numerics: Training and inference consistency
+    notes:
+      async: "Start with the artificial delay experiment in [OpenAI Five](#source-openai-five). Where does that delay arise in a running system?"
+      numerics: "If a fixed checkpoint still gives different action probabilities, test the two engines on identical inputs. [INTELLECT-4](#source-intellect-4) reports what happened over a long run."
   - id: post-training
-    title: RL Post-Training and Generalization
-    description: What transfers from an existing policy, dataset or training process to another task or robot?
+    title: Scaling Capabilities
+    description: What does the next reliable skill cost? Separate the work of adapting a policy from building a task, testing it and moving it to another robot.
+    groups:
+      adaptation: Adapting a pretrained policy
+      transfer: Sharing experience across tasks
+      cost: Training time and human effort
+    notes:
+      transfer: "Training tasks together and combining specialists answer different questions. Check how many runs the comparison required."
+      cost: "Compare human interventions during training with the time to port an existing skill in [FUSE](#source-flexion-fuse)."
   - id: cases
-    title: Large-Scale RL Case Studies
-    description: What did teams measure across a full training or deployment cycle? Read each result within its stated setting.
+    title: RL at Scale in Practice
+    description: Look for the budget each team actually measured. A training step can hide extra tokens, and a new deployment can reuse most of an earlier build.
+    groups:
+      games: Games
+      robots: Robotics
+      agents: Language models and agents
+
+# Opening arguments are attributed reading suggestions, separate from measured findings.
+perspectives:
+  - title: Deep Reinforcement Learning Doesn't Work Yet
+    author: Alex Irpan
+    year: 2018
+    url: https://www.alexirpan.com/2018/02/14/rl-hard.html
+    locator: Deep Reinforcement Learning Can Be Horribly Sample Inefficient
+    takeaway: When can cheap simulation make up for poor sample efficiency? Irpan contrasts games with tasks that require costly real interactions.
+  - title: The Second Half
+    author: Shunyu Yao
+    year: 2025
+    url: https://ysymyth.github.io/The-Second-Half/
+    locator: The recipe
+    takeaway: Yao argues that a pretrained language model can start exploring with useful skills. He asks why that advantage fades in unfamiliar environments.
+  - title: Asymmetry of verification and verifier’s rule
+    author: Jason Wei
+    year: 2025
+    url: https://www.jasonwei.net/blog/asymmetry-of-verification-and-verifiers-law
+    locator: Verifier’s rule
+    takeaway: Wei proposes that tasks become easier to train with RL when we can check solutions cheaply and reliably.
 
 evidence:
   controlled: A sweep, ablation or comparison with a stated baseline.
@@ -82,32 +147,25 @@ infra_domains:
   language: LLM
   general: General RL
 
-whats_new:
-  - date: "2027-01-01"
-    summary: >-
-      **Two ways to read [Flexion FUSE](#source-flexion-fuse).** Figure 3 asks how much
-      training improves success on a skill. Figures 7–8 ask how much work the next skill
-      or robot takes. [See how to measure both](docs/topics/capability-acquisition.md).
-
 topics:
   - title: Where do asynchronous rollouts go stale?
     path: docs/topics/async-infrastructure.md
-    summary: Trace delays from OpenAI Five to Rocket, then isolate numerical drift with Tinker.
+    section: infrastructure
   - title: What does the next reliable skill cost?
     path: docs/topics/capability-acquisition.md
-    summary: Compare shared policies, reusable training setups and cross-robot ports.
+    section: post-training
   - title: When does better feedback beat more rollouts?
     path: docs/topics/feedback-and-evaluation.md
-    summary: Diagnose saturated rewards, grader cost and disagreement between simulation and hardware.
+    section: feedback
   - title: On-policy and off-policy scaling in parallel simulation
     path: docs/topics/on-policy-vs-off-policy-scaling.md
-    summary: Choose an experiment for PPO, PQL or FastTD3 under a time or interaction budget.
+    section: experience
   - title: Diagnosing stalled training
     path: docs/topics/scaling-stability-playbook.md
-    summary: Investigate plasticity loss, critic overfitting and synchronized resets.
+    section: optimization
   - title: Which LLM training results might transfer to control?
     path: docs/topics/transferable-llm-rl-insights.md
-    summary: Separate measured effects from hypotheses about a different action space.
+    section: cases
 
 tags:
   scaling-law: Empirical power laws, sigmoidal compute curves, or cross-scale predictability.
@@ -159,7 +217,7 @@ related_lists:
   - name: Awesome-RL-for-LRMs
     url: https://github.com/TsinghuaC3I/Awesome-RL-for-LRMs
     focus: Reinforcement learning specifically for Large Reasoning Models (LLMs/RLVR).
-  - name: awesome-rl (Benchflow)
+  - name: awesome-rl (BenchFlow)
     url: https://github.com/benchflow-ai/awesome-rl
     focus: RL for LLM agents, environments, and verifiable rewards.
   - name: Awesome-ScalingLaws

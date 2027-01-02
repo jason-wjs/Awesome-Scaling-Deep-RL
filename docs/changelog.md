@@ -1,5 +1,16 @@
 # Changelog
 
+## v3.2 — 2027-01-02
+
+- Organized the reading list into eight chapters, from the case for scaling RL
+  to measured outcomes in games, robotics and language agents.
+- Added opening perspectives by Alex Irpan, Shunyu Yao and Jason Wei. Kept
+  these arguments separate from the 65 sources and their 70 findings.
+- Placed six guides alongside their topics and ten reusable systems in chapter 6.
+  The [diagnostics](diagnostics.md) page retains the symptom checks and both reading routes.
+- Switched to editorial order within each group. The renderer and validation checks
+  cover both generated pages.
+
 ## v3.1 — 2027-01-02
 
 - Restored the opening question and moved measurement guidance to the two reading
@@ -39,7 +50,7 @@
   TQL, ScaleRL, DAPO and AReaL. Added direct publication links alongside preprints.
 - Corrected Adaptive Batch Scaling to the published title and the PQN setting on Atari.
   Revised the PPO guide to distinguish rollout batches from optimizer minibatches.
-- Replaced the mixed codebase list with [RL Infrastructure](../README.md#rl-infrastructure).
+- Replaced the mixed codebase list with [RL Infrastructure](../README.md#frameworks--infrastructure).
   Four projects cover environments and feedback. Six cover rollouts and training.
   Added mjlab, Verifiers and PRIME-RL. Kept implementation links alongside the research.
 - Added three guides. Expanded offline checks and biweekly review to cover technical

@@ -81,3 +81,5 @@ curated papers.
    updates. For continuous actions, first check action dispersion and saturation.
 4. **Long-horizon offline RL stagnation:** Apply value and policy **horizon reduction**
    ([Park et al., NeurIPS 2025](https://arxiv.org/abs/2506.04168)) at a fixed offline data budget.
+
+[Back to scaling the learner](../../README.md#3-scaling-the-learner)

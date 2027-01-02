@@ -34,31 +34,45 @@ class CatalogTest(unittest.TestCase):
         errors = validate_catalog(*self.inputs)
         self.assertTrue(any(message in e for e in errors), errors)
 
-    def test_all_claims_render_once_in_stable_order(self):
+    def test_all_claims_render_once_in_editorial_order(self):
         self.assertEqual(validate_catalog(*self.inputs), [])
-        expected = renderer.render_readme()
-        self.assertEqual(expected, renderer.README_PATH.read_text(encoding="utf-8"))
+        pages = renderer.generated_pages()
+        for path, content in pages.items():
+            self.assertEqual(content, path.read_text(encoding="utf-8"))
+            self.assertEqual(validate_markdown(path, content, pages), [])
+        expected = pages[renderer.README_PATH]
         for source in self.sources:
             self.assertEqual(expected.count(f'id="source-{source["id"]}"'), 1)
+            self.assertIn(f'[{source["short_name"]}]({source["url"]} "', expected)
             for claim in source["claims"]:
-                self.assertEqual(expected.count(renderer.cell(claim["finding"])), 1)
+                self.assertEqual(expected.count(" ".join(claim["finding"].split())), 1)
+                self.assertIn(claim["locator"], expected)
         original = renderer.load_yaml
 
         def reversed_sources(name):
             return {"sources": self.sources[::-1]} if name == "sources.yaml" else original(name)
 
         with patch.object(renderer, "load_yaml", side_effect=reversed_sources):
-            self.assertEqual(renderer.render_readme(), expected)
+            reversed_page = renderer.render_readme()
+        for chapter in self.config["sections"]:
+            for group in chapter.get("groups", {}):
+                entries = [
+                    f'id="source-{s["id"]}"'
+                    for s in self.sources
+                    if s["section"] == chapter["id"] and s["group"] == group
+                ]
+                self.assertEqual(entries, sorted(entries, key=expected.index))
+                self.assertEqual(entries[::-1], sorted(entries, key=reversed_page.index))
 
     def test_infrastructure_layers_render_once(self):
         readme = renderer.render_readme()
-        self.assertIn("[RL Infrastructure](#rl-infrastructure)", readme)
-        section = readme.split("## RL Infrastructure\n", 1)[1].split("<details>", 1)[0]
+        chapter = readme.split("## 6. Scaling RL Infrastructure\n", 1)[1].split("## 7.", 1)[0]
+        section = chapter.split("### Frameworks & Infrastructure\n", 1)[1]
         for project in self.infrastructure:
-            link = f"[**{project['name']}**]({project['url']})"
+            link = f"**[{project['name']}]({project['url']})**"
             title = self.config["infra_layers"][project["layer"]]
-            layer = section.split(f"### {title}\n", 1)[1].split("### ", 1)[0]
-            self.assertEqual(section.count(link), 1)
+            layer = section.split(f"#### {title}\n", 1)[1].split("#### ", 1)[0]
+            self.assertEqual(readme.count(link), 1)
             self.assertIn(link, layer)
             self.assertIn(f"]({project['reference']})", layer)
 
@@ -109,11 +123,10 @@ class CatalogTest(unittest.TestCase):
         )
         self.sources[0] = source
         self.assertEqual(validate_catalog(*self.inputs), [])
-        row = renderer.source_row(source, self.config)
-        self.assertIn("Engineering / research blog", row)
-        self.assertIn("Capability acquisition", row)
-        self.assertIn(r"required \| fewer trials", row)
-        self.assertNotIn("\n", row)
+        entry = renderer.source_entry(source)
+        self.assertIn("required | fewer trials", entry)
+        self.assertEqual(entry.count("\n  - "), 2)
+        self.assertIn("*(Fig. 2)*", entry)
 
     def test_practitioner_essay_talk_and_practice_evidence(self):
         essay = deepcopy(self.sources[0])
@@ -152,23 +165,51 @@ class CatalogTest(unittest.TestCase):
         ]
         self.sources.extend([essay, talk])
         self.assertEqual(validate_catalog(*self.inputs), [])
-        essay_row = renderer.source_row(essay, self.config)
-        talk_row = renderer.source_row(talk, self.config)
-        self.assertIn("Practitioner essay", essay_row)
-        self.assertIn("Practice · Verifier Probes", essay_row)
-        self.assertIn("Technical talk", talk_row)
+        self.assertIn("Verifier Probes", renderer.source_entry(essay))
+        self.assertIn("18:30–24:00", renderer.source_entry(talk))
 
-    def test_opening_links_questions_to_measurement_guidance(self):
+    def test_compact_contents_and_contextual_guides(self):
         readme = renderer.render_readme()
-        intro = readme.split("## Browse by topic", 1)[0]
-        self.assertIn(f"Sources-{len(self.sources)}-blue.svg", intro)
+        intro, body = readme.split("## Contents\n", 1)
         self.assertIn(f"**{self.config['repo']['tagline']}**", intro)
         self.assertIn(self.config["repo"]["scope"], intro)
-        self.assertNotRegex(intro, r"\b\d+ (papers|technical reports|blogs|essays|talks)\b")
+        self.assertNotIn("|:---", readme)
+        chapters = body.split("\n## ")
+        self.assertEqual(len(chapters), 11)
+        for i, chapter in enumerate(self.config["sections"], 1):
+            title = f"{i}. {chapter['title']}"
+            self.assertIn(f"[{title}](#{renderer.anchor(title)})", chapters[0])
+            self.assertTrue(chapters[i].startswith(title + "\n"))
+            for guide in self.config["topics"]:
+                if guide["section"] == chapter["id"]:
+                    self.assertEqual(readme.count(guide["path"]), 1)
+                    self.assertIn(guide["path"], chapters[i])
+        for item in self.config["perspectives"]:
+            self.assertIn(item["url"], chapters[1])
+        diagnostics = renderer.render_diagnostics()
         for track in self.config["tracks"].values():
-            self.assertIn(f"](#{renderer.anchor(track['title'])}) | {track['question']} |", intro)
-            self.assertNotIn(track["measure"], intro)
-            self.assertIn(f"### {track['title']}\n\n{track['measure']}", readme)
+            self.assertNotIn(track["measure"], readme)
+            self.assertIn(track["measure"], diagnostics)
+        for row in self.routes["mechanism_matrix"]:
+            self.assertIn(row["symptom"], diagnostics)
+
+    def test_opening_perspectives_are_distinct_from_findings(self):
+        opening = self.config["perspectives"][0]
+        opening.update(url=self.sources[0]["url"], claims=self.sources[0]["claims"])
+        del opening["locator"]
+        self.assert_invalid("duplicate URL")
+        self.assert_invalid("put measured claims")
+        self.assert_invalid("locator")
+        self.sources[0].update(section="why", group=None)
+        self.assert_invalid("unknown section/group")
+
+    def test_invalid_chapter_and_guide(self):
+        self.config["sections"].reverse()
+        self.assert_invalid("chapter order")
+        self.config["topics"][0]["section"] = "missing"
+        self.assert_invalid("Unknown guide section")
+        self.config["sections"][0]["notes"] = {"missing": "broken group"}
+        self.assert_invalid("invalid group note")
 
     def test_new_rejection_reasons_and_budget_warnings(self):
         for code in ("incremental-or-redundant", "promotional-only"):
